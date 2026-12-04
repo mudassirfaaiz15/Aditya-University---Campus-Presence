@@ -9,6 +9,7 @@ type Request = {
   kind: AccountKind
   campus_id: string
   requested_at: string
+  requested_official_id: number | null
 }
 
 export function Enrollment({
@@ -23,7 +24,7 @@ export function Enrollment({
       read<Request[]>(
         db
           .from('campus_registration_requests')
-          .select('user_id,kind,campus_id,requested_at')
+          .select('user_id,kind,campus_id,requested_at,requested_official_id')
           .is('approved_at', null)
           .order('requested_at'),
       ),
@@ -105,7 +106,11 @@ export function Enrollment({
                   {request.kind === 'official'
                     ? 'Official’s own profile'
                     : 'Assigned faculty member'}
-                  <select name="profile" required>
+                  <select
+                    name="profile"
+                    required
+                    defaultValue={request.requested_official_id ?? ''}
+                  >
                     <option value="">Select a profile</option>
                     {officials.map((official) => (
                       <option value={official.id} key={official.id}>

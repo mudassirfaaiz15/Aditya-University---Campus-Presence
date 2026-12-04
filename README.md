@@ -23,9 +23,9 @@ The interface uses Aditya-inspired blue and gold, a responsive layout, keyboard-
 ### Live faculty availability
 
 - Search by faculty name, designation, or department. Filter by department and cabin status, then open a faculty profile for published details.
-- Officials can update their own linked profile. Operators can update faculty profiles assigned to them.
-- Status labels include **Available in cabin**, **Unavailable**, **In a meeting**, **At lunch**, **On leave**, and **Unconfirmed**.
-- Each confirmation can include a note, an expected return time, and an expiry. Open directory pages receive updates through Supabase Realtime. Expired confirmations return to **Unconfirmed**. Campus times display in Asia/Kolkata.
+- Officials can search for their profile and request a verified link. Linked officials and assigned operators use a compact status picker. Officials can also set their status from the account menu.
+- Status labels include **Available in cabin**, **Unavailable**, **In a meeting**, **On leave**, and **Unconfirmed**.
+- Availability is locked until cleared manually or reset at 5 pm IST, Monday to Saturday. Open directory pages and account badges receive the same live status. After a reset the status is **Unconfirmed**.
 
 ### Placement programs and attendance
 
