@@ -30,3 +30,11 @@ begin
  perform set_config('request.jwt.claim.sub',faculty::text,true);
  insert into public.attendance_records(seat_id,status) select id,case when session_id=morning then 'present' else 'absent' end from public.session_roster where session_id in(morning,evening) and roll='001DEMO' on conflict do nothing;
 end $$;
+
+-- Let the demo faculty account confirm a fictional official’s availability.
+insert into public.official_accounts(official_id,user_id)
+select o.id,u.id from public.officials o
+join public.departments d on d.id=o.department_id and d.name='School of Computing (Demo)'
+join auth.users u on u.email='faculty@campus-demo.example.com'
+where o.name='Dr. Meera Varma (Demo)' and o.source_key is null
+on conflict do nothing;

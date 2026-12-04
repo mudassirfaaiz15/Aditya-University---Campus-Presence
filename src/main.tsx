@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
 import {
   Building2,
+  ArrowRight,
+  KeyRound,
+  Radio,
   BriefcaseBusiness,
   ShieldCheck,
   MessagesSquare,
@@ -14,6 +17,7 @@ import { Cabin, Assistant, Chat } from './cabin'
 import { Programs, ProgramDetail, Attendance } from './programs'
 import { Admin } from './admin'
 import './style.css'
+import './campus.css'
 
 function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -63,6 +67,8 @@ function App() {
   }
   const faculty = roles?.some((role) => role === 'faculty' || role === 'admin')
   const assistant = roles?.includes('assistant')
+  const canConfirm =
+    assistant || roles?.includes('official') || roles?.includes('faculty')
   const admin = roles?.includes('admin')
   return (
     <>
@@ -83,8 +89,10 @@ function App() {
                 <BriefcaseBusiness size={15} /> Programs
               </NavLink>
             )}
-            {assistant && (
-              <NavLink to="/assignments">My Assigned Officials</NavLink>
+            {canConfirm && (
+              <NavLink to="/assignments">
+                <Radio size={15} /> Update availability
+              </NavLink>
             )}
             {admin && (
               <NavLink to="/admin">
@@ -124,18 +132,42 @@ function App() {
         ) : !ready ? (
           <p role="status">Loading campus access…</p>
         ) : !session ? (
-          <>
-            <div className="hero">
-              <h1>Campus Presence</h1>
-              <p>Real-Time Campus Presence Intelligence System</p>
+          <section className="welcome">
+            <div className="welcome-story">
+              <img
+                src="/campus.webp"
+                alt=""
+                width="900"
+                height="600"
+                fetchPriority="high"
+              />
+              <div className="welcome-copy">
+                <p className="overline">Aditya University</p>
+                <h1>
+                  Campus
+                  <br />
+                  Presence<span>.</span>
+                </h1>
+                <p>
+                  Find faculty, check cabin availability, and manage placement
+                  attendance.
+                </p>
+              </div>
             </div>
             <form className="card stack signin" onSubmit={login}>
+              <span className="signin-icon">
+                <KeyRound size={23} aria-hidden="true" />
+              </span>
               <h2>Sign in</h2>
+              <p>
+                Use the account assigned to you by your campus administrator.
+              </p>
               <label>
                 University email
                 <input
                   type="email"
                   name="email"
+                  placeholder="you@university.edu"
                   autoComplete="username"
                   required
                 />
@@ -150,10 +182,11 @@ function App() {
                 />
               </label>
               <button disabled={busy}>
-                {busy ? 'Signing in…' : 'Sign in'}
+                {busy ? 'Signing in…' : 'Sign in'}{' '}
+                <ArrowRight size={17} aria-hidden="true" />
               </button>
             </form>
-          </>
+          </section>
         ) : !roles ? (
           <p role="status">
             {error
@@ -182,10 +215,15 @@ function App() {
                 />
               </>
             )}
-            {assistant && (
+            {canConfirm && (
               <Route
                 path="/assignments"
-                element={<Assistant userId={session.user.id} />}
+                element={
+                  <Assistant
+                    userId={session.user.id}
+                    assistant={Boolean(assistant)}
+                  />
+                }
               />
             )}
             {admin && <Route path="/admin" element={<Admin />} />}
@@ -200,6 +238,19 @@ function App() {
           </Routes>
         )}
       </main>
+      <footer className="campus-footer">
+        <div>
+          <strong>Campus Presence</strong>
+          <span>Aditya University · B.Tech project</span>
+        </div>
+        <a
+          href="https://www.adityauniversity.in/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          University website <ArrowRight size={14} aria-hidden="true" />
+        </a>
+      </footer>
     </>
   )
 }

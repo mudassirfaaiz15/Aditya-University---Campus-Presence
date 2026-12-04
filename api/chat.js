@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 const labels = {
   available: 'Available in cabin',
   meeting: 'In a meeting',
+  lunch: 'At lunch',
   unavailable: 'Unavailable',
   unconfirmed: 'Unconfirmed',
 }
@@ -221,12 +222,10 @@ export default async function chat(request, response) {
           : ''),
     ),
   ]
-  return response
-    .status(200)
-    .json({
-      answer: lines.length
-        ? lines.join('\n')
-        : 'I could not match your question to the campus data you can access. Try an official’s name, department, or placement company.',
-      mode: 'lookup',
-    })
+  return response.status(200).json({
+    answer: lines.length
+      ? lines.join('\n')
+      : 'I could not match your question to the campus data you can access. Try an official’s name, department, or placement company.',
+    mode: 'lookup',
+  })
 }

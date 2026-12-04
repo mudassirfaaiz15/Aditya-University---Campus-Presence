@@ -1,3 +1,5 @@
+import { useQuery, useMutation } from './query'
+import { AttendanceDashboard } from './dashboard'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { db, read, type Student } from './data'
@@ -25,69 +27,6 @@ type Seat = {
 }
 const optional = (input: FormData, key: string) =>
   String(input.get(key) ?? '').trim() || null
-export function useQuery<T>(fetcher: () => Promise<T>, key: string) {
-  const [state, setState] = useState<{
-    key: string
-    data: T | null
-    error: string
-  }>({ key, data: null, error: '' })
-  const [version, setVersion] = useState(0)
-  useEffect(() => {
-    let active = true
-    setState((previous) => ({
-      key,
-      data: previous.key === key ? previous.data : null,
-      error: '',
-    }))
-    fetcher()
-      .then((data) => {
-        if (active) setState({ key, data, error: '' })
-      })
-      .catch((err) => {
-        if (active)
-          setState((previous) => ({
-            key,
-            data: previous.key === key ? previous.data : null,
-            error: err.message,
-          }))
-      })
-    return () => {
-      active = false
-    }
-  }, [key, version])
-  return {
-    data: state.key === key ? state.data : null,
-    error: state.key === key ? state.error : '',
-    refresh: () => setVersion((value) => value + 1),
-  }
-}
-export function useMutation() {
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
-  async function run(action: () => Promise<string>) {
-    setBusy(true)
-    setMessage('Saving…')
-    setFailed(false)
-    try {
-      setMessage(await action())
-    } catch (err) {
-      setMessage((err as Error).message)
-      setFailed(true)
-    } finally {
-      setBusy(false)
-    }
-  }
-  return {
-    run,
-    busy,
-    notice: message ? (
-      <p role={failed ? 'alert' : 'status'} className={failed ? 'error' : ''}>
-        {message}
-      </p>
-    ) : null,
-  }
-}
 export function Programs() {
   const list = useQuery(
     () =>
@@ -108,15 +47,13 @@ export function Programs() {
     const form = new FormData(event.currentTarget)
     await save.run(async () => {
       await read(
-        db
-          .from('placement_programs')
-          .insert({
-            title: String(form.get('title')).trim(),
-            company: String(form.get('company')).trim(),
-            description: optional(form, 'description'),
-            start_date: optional(form, 'start'),
-            end_date: optional(form, 'end'),
-          }),
+        db.from('placement_programs').insert({
+          title: String(form.get('title')).trim(),
+          company: String(form.get('company')).trim(),
+          description: optional(form, 'description'),
+          start_date: optional(form, 'start'),
+          end_date: optional(form, 'end'),
+        }),
       )
       list.refresh()
       setOpen(false)
@@ -130,7 +67,10 @@ export function Programs() {
   )
   return (
     <>
-      <h1>Placement Programs</h1>
+      <div className="page-title">
+        <p>Placement training</p>
+        <h1>Placement Programs</h1>
+      </div>
       <div className="row toolbar">
         <button onClick={() => setOpen(!open)}>
           {open ? 'Close program form' : 'Add Placement Program'}
@@ -170,6 +110,7 @@ export function Programs() {
         </form>
       )}
       {save.notice}
+      <AttendanceDashboard />
       {list.error && (
         <p className="error" role="alert">
           {list.error}
@@ -629,13 +570,11 @@ export function ProgramDetail() {
               const values = new FormData(form)
               void save.run(async () => {
                 await read(
-                  db
-                    .from('placement_sessions')
-                    .insert({
-                      program_id: Number(id),
-                      day: values.get('day'),
-                      label: String(values.get('label')).trim(),
-                    }),
+                  db.from('placement_sessions').insert({
+                    program_id: Number(id),
+                    day: values.get('day'),
+                    label: String(values.get('label')).trim(),
+                  }),
                 )
                 sessions.refresh()
                 form.reset()

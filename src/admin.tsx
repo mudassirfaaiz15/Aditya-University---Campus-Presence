@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 import { db, read } from './data'
-import { useMutation, useQuery } from './programs'
+import { useMutation, useQuery } from './query'
 type Department = { id: number; name: string }
 type Official = {
   id: number
@@ -14,7 +14,7 @@ type Role = { user_id: string; role: string }
 type Assignment = { user_id: string; official_id: number }
 type Staff = { user_id: string; program_id: number }
 type Program = { id: number; title: string }
-const roles = ['student', 'faculty', 'assistant', 'admin']
+const roles = ['student', 'faculty', 'assistant', 'official', 'admin']
 const designations = ['HOD', 'Dean', 'Associate Dean', 'Pro Vice Chancellor']
 export function Admin() {
   const state = useQuery(async () => {
@@ -26,6 +26,7 @@ export function Admin() {
       assignments,
       programs,
       staff,
+      selfAccounts,
     ] = await Promise.all([
       read<Department[]>(db.from('departments').select('*').order('name')),
       read<Official[]>(db.from('officials').select('*').order('name')),
@@ -36,6 +37,7 @@ export function Admin() {
         db.from('placement_programs').select('id,title').order('title'),
       ),
       read<Staff[]>(db.from('program_staff').select('*')),
+      read<Assignment[]>(db.from('official_accounts').select('*')),
     ])
     return {
       departments,
@@ -45,6 +47,7 @@ export function Admin() {
       assignments,
       programs,
       staff,
+      selfAccounts,
     }
   }, 'admin')
   const save = useMutation()
@@ -140,11 +143,12 @@ export function Admin() {
         </label>
         <label>
           Designation
-          <select name="designation" defaultValue={official?.designation}>
-            {designations.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
+          <input
+            name="designation"
+            required
+            list="official-designations"
+            defaultValue={official?.designation}
+          />
         </label>
         <label>
           Department
@@ -169,6 +173,11 @@ export function Admin() {
   return (
     <>
       <h1>Campus administration</h1>
+      <datalist id="official-designations">
+        {designations.map((value) => (
+          <option key={value} value={value} />
+        ))}
+      </datalist>
       {save.notice}
       {state.error && <p role="alert">{state.error}</p>}
       <div className="grid">
@@ -245,12 +254,10 @@ export function Admin() {
             onSubmit={(event) =>
               submit(event, (fields) =>
                 read(
-                  db
-                    .from('user_roles')
-                    .insert({
-                      user_id: fields.get('person'),
-                      role: fields.get('role'),
-                    }),
+                  db.from('user_roles').insert({
+                    user_id: fields.get('person'),
+                    role: fields.get('role'),
+                  }),
                 ),
               )
             }
@@ -295,12 +302,10 @@ export function Admin() {
             onSubmit={(event) =>
               submit(event, (fields) =>
                 read(
-                  db
-                    .from('assistant_assignments')
-                    .insert({
-                      user_id: fields.get('person'),
-                      official_id: Number(fields.get('official')),
-                    }),
+                  db.from('assistant_assignments').insert({
+                    user_id: fields.get('person'),
+                    official_id: Number(fields.get('official')),
+                  }),
                 ),
               )
             }
@@ -352,12 +357,10 @@ export function Admin() {
             onSubmit={(event) =>
               submit(event, (fields) =>
                 read(
-                  db
-                    .from('program_staff')
-                    .insert({
-                      user_id: fields.get('person'),
-                      program_id: Number(fields.get('program')),
-                    }),
+                  db.from('program_staff').insert({
+                    user_id: fields.get('person'),
+                    program_id: Number(fields.get('program')),
+                  }),
                 ),
               )
             }

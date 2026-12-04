@@ -35,3 +35,11 @@ In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` fro
 Import the GitHub project into Vercel with the Vite preset, add the two public Supabase environment variables, and deploy. The SPA rewrite includes direct route refresh and leaves `/api/chat` available to the chat function.
 
 The chat function supports Vercel AI Gateway authentication through the Vercel OIDC token or a server-only `AI_GATEWAY_API_KEY`. For AI in local development, supply a gateway key in `.env.local`. Optionally set `AI_GATEWAY_MODEL` to a supported model slug. The default is `openai/gpt-4.1-mini`. The AI route verifies Supabase Auth, uses the user's token for RLS-scoped reads, and limits model calls per account. Availability comes from the campus application database. Campus data changes should be entered through the app.
+
+## Faculty directory and availability
+
+The directory imports public teaching listings from the Aditya Engineering College department pages. The December 2026 snapshot covers 14 departments, including IT, CSE, Data Science, and AI & ML. Profile details link back to the source department and to official profiles or professional pages when supplied. The hero photograph is from the Aditya University website. Cabin locations and confirmations are maintained in Campus Presence.
+
+For real faculty access, create an individual university account in Supabase Auth. In **Admin**, grant the **Official** role for cabin self-service or the **Faculty** role if the account also manages placement programs. Link the account to its profile in **Faculty self-service access**. Assistant assignments are configured separately. Run the demo SQL after the migrations to try both options with the fictional HOD.
+
+Faculty see present, absent, unmarked, and expected counts on **Placement Programs**, with links to recent sessions. Counts across sessions represent attendance records, so a student in two sessions is counted twice.

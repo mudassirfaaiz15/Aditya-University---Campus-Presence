@@ -30,6 +30,7 @@ export type Official = {
   expires_at: string | null
   expected_return: string | null
   note: string | null
+  profile?: FacultyProfile
 }
 export type Student = {
   id: number
@@ -41,4 +42,16 @@ export type Student = {
   email: string | null
   proctor: string | null
   proctor_phone: string | null
+}
+
+export type FacultyProfile = {
+  id: number
+  source_url: string | null
+  qualification: string | null
+  experience: string | null
+  photo_url: string | null
+  profile_url: string | null
+  research_url: string | null
+  website_url: string | null
+  linkedin_url: string | null
 }
