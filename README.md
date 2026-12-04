@@ -70,7 +70,7 @@ flowchart LR
 
 | Layer | Technology | Responsibility |
 | --- | --- | --- |
-| Frontend | React, TypeScript, Vite, React Router, Lucide | Portal navigation, forms, directory, and placement dashboards |
+| Frontend | React, TypeScript, Vite, React Router, Motion for React, Lucide | Portal navigation, forms, directory, and placement dashboards |
 | Identity | Supabase Auth and Edge Functions | Campus ID registration, sign-in, session refresh, and role provisioning |
 | Data | PostgreSQL, row-level security, and database functions | Faculty profiles, assignments, rosters, attendance, and access rules |
 | Live updates | Supabase Realtime | Directory refresh when cabin availability changes |

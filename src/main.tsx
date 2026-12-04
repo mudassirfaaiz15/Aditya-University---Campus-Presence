@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom'
 import {
   Building2,
   ArrowRight,
@@ -19,8 +26,11 @@ import { SignInPanel, type AccountKind } from './signin'
 import './style.css'
 import './campus.css'
 import './account.css'
+import './portal-polish.css'
+import { PageEntrance, PortalMotion } from './portal-motion'
 
 function App() {
+  const { pathname } = useLocation()
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
   const [roles, setRoles] = useState<string[] | null>(null)
@@ -153,43 +163,45 @@ function App() {
             </p>
           </section>
         ) : (
-          <Routes key={userId}>
-            <Route path="/" element={<Cabin />} />
-            <Route
-              path="/chat"
-              element={<Chat token={session.access_token} />}
-            />
-            {faculty && (
-              <>
-                <Route path="/programs" element={<Programs />} />
-                <Route path="/programs/:id" element={<ProgramDetail />} />
-                <Route
-                  path="/programs/:id/sessions/:sessionId"
-                  element={<Attendance />}
-                />
-              </>
-            )}
-            {canConfirm && (
+          <PageEntrance key={userId + pathname}>
+            <Routes>
+              <Route path="/" element={<Cabin />} />
               <Route
-                path="/assignments"
-                element={
-                  <Assistant
-                    userId={session.user.id}
-                    assistant={Boolean(assistant)}
+                path="/chat"
+                element={<Chat token={session.access_token} />}
+              />
+              {faculty && (
+                <>
+                  <Route path="/programs" element={<Programs />} />
+                  <Route path="/programs/:id" element={<ProgramDetail />} />
+                  <Route
+                    path="/programs/:id/sessions/:sessionId"
+                    element={<Attendance />}
                   />
+                </>
+              )}
+              {canConfirm && (
+                <Route
+                  path="/assignments"
+                  element={
+                    <Assistant
+                      userId={session.user.id}
+                      assistant={Boolean(assistant)}
+                    />
+                  }
+                />
+              )}
+              {admin && <Route path="/admin" element={<Admin />} />}
+              <Route
+                path="*"
+                element={
+                  <div className="card">
+                    Page unavailable. <Link to="/">Open Cabin Directory</Link>
+                  </div>
                 }
               />
-            )}
-            {admin && <Route path="/admin" element={<Admin />} />}
-            <Route
-              path="*"
-              element={
-                <div className="card">
-                  Page unavailable. <Link to="/">Open Cabin Directory</Link>
-                </div>
-              }
-            />
-          </Routes>
+            </Routes>
+          </PageEntrance>
         )}
       </main>
       <footer className="campus-footer">
@@ -213,6 +225,8 @@ function App() {
 }
 createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
-    <App />
+    <PortalMotion>
+      <App />
+    </PortalMotion>
   </BrowserRouter>,
 )

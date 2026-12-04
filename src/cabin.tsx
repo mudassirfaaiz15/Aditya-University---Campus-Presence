@@ -1,3 +1,6 @@
+import { useReducedMotion } from 'motion/react'
+import * as m from 'motion/react-m'
+import { motionEase } from './portal-motion'
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -106,6 +109,7 @@ function useDirectory() {
   }
 }
 export function Cabin() {
+  const reduceMotion = useReducedMotion()
   const { rows, error, connected, reload } = useDirectory()
   const profiles = useQuery(
     () =>
@@ -293,7 +297,17 @@ export function Cabin() {
           {visible?.map((row) => {
             const profile = profileMap.get(row.id)
             return (
-              <article className="card faculty-card" key={row.id}>
+              <m.article
+                className="card faculty-card"
+                key={row.id}
+                initial={reduceMotion ? false : { opacity: 0.78, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.22 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.27,
+                  ease: motionEase,
+                }}
+              >
                 <div className="faculty-card-top">
                   <Portrait name={row.name} url={profile?.photo_url} />
                   <span className={'pill ' + row.status}>
@@ -318,7 +332,7 @@ export function Cabin() {
                 >
                   View profile <ArrowUpRight size={16} aria-hidden="true" />
                 </button>
-              </article>
+              </m.article>
             )
           })}
         </div>
