@@ -23,7 +23,7 @@ The interface uses Aditya-inspired blue and gold, a responsive layout, keyboard-
 ### Live faculty availability
 
 - Search by faculty name, designation, or department. Filter by department and cabin status, then open a faculty profile for published details.
-- Officials can search for their profile and request a verified link. Linked officials and assigned operators use a compact status picker. Officials can also set their status from the account menu.
+- Selecting a faculty name opens the status picker. Linked officials and assigned operators update the live directory. An unlinked official can use a private browser preview immediately. Campus administrators manage live faculty links under Staff assignments.
 - Status labels include **Available in cabin**, **Unavailable**, **In a meeting**, **On leave**, and **Unconfirmed**.
 - Availability is locked until cleared manually or reset at 5 pm IST, Monday to Saturday. Open directory pages and account badges receive the same live status. After a reset the status is **Unconfirmed**.
 

@@ -32,15 +32,30 @@ function Dot({ status }: { status: string }) {
 function StatusPicker({
   official,
   onSave,
+  preview = false,
 }: {
   official: Official
   onSave?: () => void
+  preview?: boolean
 }) {
   const directory = useDirectory()
   const save = useMutation()
-  const locked = official.status !== 'unconfirmed'
+  const access = useAvailabilityAccess()
+  const simulated =
+    preview && access.preview?.officialId === official.id
+      ? access.preview
+      : null
+  const current = preview
+    ? (simulated?.status ?? 'unconfirmed')
+    : official.status
+  const expiry = preview ? simulated?.expiresAt : official.expires_at
+  const locked = current !== 'unconfirmed'
 
   function update(status: string) {
+    if (preview) {
+      access.setPreview(official.id, status)
+      return
+    }
     void save.run(async () => {
       await read(
         db
@@ -55,15 +70,20 @@ function StatusPicker({
 
   return (
     <div className="stack status-picker">
+      {preview && (
+        <p className="presence-expiry">
+          <strong>Private preview</strong> · Only you can see these changes.
+        </p>
+      )}
       <div className="presence-current">
-        <Dot status={official.status} />
-        <strong>{statuses[official.status] ?? 'Unconfirmed'}</strong>
+        <Dot status={current} />
+        <strong>{statuses[current] ?? 'Unconfirmed'}</strong>
       </div>
       {locked && (
         <p className="presence-expiry">
           <Clock3 size={16} aria-hidden="true" />{' '}
-          {official.expires_at
-            ? 'Resets ' + campusTime(official.expires_at) + ' IST.'
+          {expiry
+            ? 'Resets ' + campusTime(expiry) + ' IST.'
             : 'Status is locked.'}{' '}
           Clear it to make a change.
         </p>
@@ -99,17 +119,16 @@ function StatusPicker({
 
 export function Availability({
   userId,
-  canRequest,
+  allowPreview,
 }: {
   userId: string
-  canRequest: boolean
+  allowPreview: boolean
 }) {
   const directory = useDirectory()
   const access = useAvailabilityAccess()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
-  const claim = useMutation()
   const history = useQuery(
     () =>
       read<History[]>(
@@ -131,11 +150,11 @@ export function Availability({
     ? all.filter((row) => searchKey(row.name).includes(term))
     : linked
   const chosenIsEditable = selected !== null && access.editableIds.has(selected)
-  const canClaim =
-    canRequest && access.data !== null && access.data.ownId === null
-  const requested = all.find((row) => row.id === access.data?.requestedId)
+  const canPreview =
+    allowPreview && access.data !== null && access.data.ownId === null
 
   function open(id: number) {
+    access.refresh()
     setSelected(id)
     dialog.current?.showModal()
   }
@@ -156,9 +175,6 @@ export function Availability({
               Monday to Saturday.
             </p>
           </div>
-          <button type="button" className="secondary" onClick={access.refresh}>
-            Refresh assignments
-          </button>
         </div>
         <label>
           Search by faculty name
@@ -172,12 +188,6 @@ export function Availability({
             />
           </span>
         </label>
-        {requested && !access.data?.ownId && (
-          <p role="status">
-            Profile link requested for <strong>{requested.name}</strong>. An
-            administrator can verify the link.
-          </p>
-        )}
         {(directory.error || access.error) && (
           <p className="error" role="alert">
             {directory.error || access.error}
@@ -190,7 +200,7 @@ export function Availability({
           <p>
             {term
               ? 'No faculty matched this name.'
-              : 'Search for a name to view a profile or request access to your own.'}
+              : 'Search for a faculty name to open the status picker.'}
           </p>
         )}
         {matches.length > 0 && (
@@ -276,45 +286,19 @@ export function Availability({
                 official={selectedOfficial}
                 onSave={history.refresh}
               />
+            ) : canPreview ? (
+              <StatusPicker
+                key={selectedOfficial.id}
+                official={selectedOfficial}
+                preview
+              />
             ) : (
               <>
                 <div className="presence-current">
                   <Dot status={selectedOfficial.status} />
                   {statuses[selectedOfficial.status]}
                 </div>
-                {canClaim ? (
-                  <div className="stack">
-                    <p>
-                      Request a link to this profile if it is yours. A campus
-                      administrator verifies the account before enabling status
-                      changes.
-                    </p>
-                    <button
-                      disabled={
-                        claim.busy ||
-                        access.data?.requestedId === selectedOfficial.id
-                      }
-                      onClick={() => {
-                        void claim.run(async () => {
-                          await read(
-                            db.rpc('request_official_profile', {
-                              target_official: selectedOfficial.id,
-                            }),
-                          )
-                          access.refresh()
-                          return 'Profile link requested.'
-                        })
-                      }}
-                    >
-                      {access.data?.requestedId === selectedOfficial.id
-                        ? 'Link requested'
-                        : 'Request this profile'}
-                    </button>
-                    {claim.notice}
-                  </div>
-                ) : (
-                  <p>This profile is outside your status assignments.</p>
-                )}
+                <p>This profile is outside your status assignments.</p>
               </>
             )}
           </div>
@@ -339,6 +323,12 @@ export function AccountMenu({
   const directory = useDirectory()
   const dialog = useRef<HTMLDialogElement>(null)
   const own = directory.rows?.find((row) => row.id === access.data?.ownId)
+  const preview =
+    !own && role === 'Official'
+      ? directory.rows?.find((row) => row.id === access.preview?.officialId)
+      : undefined
+  const badgeStatus =
+    own?.status ?? (preview ? access.preview?.status : undefined)
   const name = own?.name ?? displayName
   const initials = name
     .replace(/^Dr\.\s*/i, '')
@@ -353,7 +343,11 @@ export function AccountMenu({
         type="button"
         className="account-trigger"
         aria-label={
-          own ? 'Account menu, ' + statuses[own.status] : 'Account menu'
+          badgeStatus
+            ? 'Account menu, ' +
+              (preview ? 'preview ' : '') +
+              statuses[badgeStatus]
+            : 'Account menu'
         }
         onClick={() => {
           if (staff) access.refresh()
@@ -362,7 +356,7 @@ export function AccountMenu({
       >
         <span className="account-avatar" aria-hidden="true">
           {initials || <UserRound size={20} />}{' '}
-          {own && <Dot status={own.status} />}
+          {badgeStatus && <Dot status={badgeStatus} />}
         </span>
       </button>
       <dialog
@@ -386,6 +380,9 @@ export function AccountMenu({
             </form>
           </div>
           {own && <StatusPicker key={own.id} official={own} />}
+          {preview && (
+            <StatusPicker key={preview.id} official={preview} preview />
+          )}
           {staff && (
             <Link
               className="account-availability-link"

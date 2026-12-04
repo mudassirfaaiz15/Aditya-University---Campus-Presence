@@ -208,7 +208,7 @@ function App() {
                     element={
                       <Availability
                         userId={session.user.id}
-                        canRequest={Boolean(roles.includes('official'))}
+                        allowPreview={Boolean(roles.includes('official'))}
                       />
                     }
                   />
