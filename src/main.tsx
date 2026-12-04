@@ -145,10 +145,18 @@ function App() {
               : 'Loading your roles…'}
           </p>
         ) : roles.length === 0 ? (
-          <div className="card">
-            Your account has no campus role. Ask a campus administrator to
-            assign one.
-          </div>
+          <section className="card stack">
+            <h1>Access pending</h1>
+            <p>
+              Your account is signed in. A campus administrator needs to verify
+              your ID and approve access.
+            </p>
+            <div>
+              <button onClick={() => window.location.reload()}>
+                Check approval
+              </button>
+            </div>
+          </section>
         ) : (
           <Routes key={userId}>
             <Route path="/" element={<Cabin />} />

@@ -1,40 +1,60 @@
 import { useState, type FormEvent } from 'react'
-import { KeyRound } from 'lucide-react'
-import { accountKinds, type AccountKind } from './signin'
 import { db, read } from './data'
+import { useQuery } from './query'
+import type { AccountKind } from './signin'
 
-type DirectoryChoice = { id: number; name: string; department_id: number }
+type Profile = { id: number; name: string; department_id: number }
+type Request = {
+  user_id: string
+  kind: AccountKind
+  campus_id: string
+  requested_at: string
+}
+
 export function Enrollment({
   officials,
   departments,
 }: {
-  officials: DirectoryChoice[]
+  officials: Profile[]
   departments: { id: number; name: string }[]
 }) {
-  const [kind, setKind] = useState<AccountKind>('student')
-  const [code, setCode] = useState('')
+  const queue = useQuery(
+    () =>
+      read<Request[]>(
+        db
+          .from('campus_registration_requests')
+          .select('user_id,kind,campus_id,requested_at')
+          .is('approved_at', null)
+          .order('requested_at'),
+      ),
+    'registration-requests',
+  )
+  const [selected, setSelected] = useState('')
+  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const departmentsById = new Map(departments.map((row) => [row.id, row.name]))
-  async function issue(event: FormEvent<HTMLFormElement>) {
+  const request = queue.data?.find((row) => row.user_id === selected)
+  const byDepartment = new Map(departments.map((row) => [row.id, row.name]))
+  async function approve(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    setCode('')
-    setError('')
+    if (!request) return
+    const values = new FormData(event.currentTarget)
     setBusy(true)
+    setMessage('')
+    setError('')
     try {
-      const result = await read<string>(
-        db.rpc('issue_campus_enrollment', {
-          kind,
-          campus_identifier: String(fields.get('identifier')),
-          display_name: String(fields.get('name')),
+      await read(
+        db.rpc('approve_campus_registration', {
+          request_user: request.user_id,
           target_official:
-            kind === 'student' ? null : Number(fields.get('official')),
+            request.kind === 'student' ? null : Number(values.get('profile')),
           placement_access:
-            kind === 'official' && fields.get('placement') === 'on',
+            request.kind === 'official' && values.get('placement') === 'on',
         }),
       )
-      setCode(result)
+      setMessage('Access approved for ' + request.campus_id + '.')
+      setSelected('')
+      queue.refresh()
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -43,78 +63,69 @@ export function Enrollment({
   }
   return (
     <section className="card stack">
-      <h2>
-        <KeyRound size={19} aria-hidden="true" /> Issue an activation code
-      </h2>
-      <p>
-        Verify the campus ID before sharing its one-time code privately. Codes
-        expire after seven days.
-      </p>
-      <form className="stack" onSubmit={issue}>
-        <label>
-          Enrollment type
-          <select
-            value={kind}
-            onChange={(event) => {
-              setKind(event.target.value as AccountKind)
-              setCode('')
-              setError('')
-            }}
-            disabled={busy}
-          >
-            {accountKinds.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Approved display name
-          <input name="name" required minLength={2} maxLength={120} />
-        </label>
-        <label>
-          {kind === 'student' ? 'Approved roll number' : 'Approved employee ID'}
-          <input
-            name="identifier"
-            autoCapitalize="characters"
-            required
-            minLength={3}
-            maxLength={48}
-          />
-        </label>
-        {kind !== 'student' && (
+      <h2>Registration requests</h2>
+      <p>Verify the campus ID and role before approving access.</p>
+      {queue.error && (
+        <p role="alert" className="error">
+          {queue.error}
+        </p>
+      )}
+      {!queue.data && !queue.error && <p role="status">Loading requests…</p>}
+      {queue.data?.length === 0 && <p>No pending requests.</p>}
+      {!!queue.data?.length && (
+        <form className="stack" onSubmit={approve}>
           <label>
-            {kind === 'operator'
-              ? 'Assigned faculty member'
-              : 'Official’s own profile'}
-            <select name="official" required>
-              <option value="">Select a profile</option>
-              {officials.map((official) => (
-                <option value={official.id} key={official.id}>
-                  {official.name} ·{' '}
-                  {departmentsById.get(official.department_id)}
+            Pending registration
+            <select
+              value={selected}
+              disabled={busy}
+              required
+              onChange={(event) => {
+                setSelected(event.target.value)
+                setError('')
+                setMessage('')
+              }}
+            >
+              <option value="">Select a request</option>
+              {queue.data.map((row) => (
+                <option key={row.user_id} value={row.user_id}>
+                  {row.campus_id} · {row.kind}
                 </option>
               ))}
             </select>
           </label>
-        )}
-        {kind === 'official' && (
-          <label>
-            <input name="placement" type="checkbox" /> Allow placement program
-            and attendance management
-          </label>
-        )}
-        <button disabled={busy}>
-          {busy ? 'Issuing…' : 'Generate activation code'}
-        </button>
-      </form>
-      {code && (
-        <div className="activation-result" role="status">
-          <strong>One-time activation code</strong>
-          <code>{code}</code>
-        </div>
+          {request && (
+            <fieldset key={request.user_id} className="stack approval-fields">
+              {request.kind !== 'student' && (
+                <label>
+                  {request.kind === 'official'
+                    ? 'Official’s own profile'
+                    : 'Assigned faculty member'}
+                  <select name="profile" required>
+                    <option value="">Select a profile</option>
+                    {officials.map((official) => (
+                      <option value={official.id} key={official.id}>
+                        {official.name} ·{' '}
+                        {byDepartment.get(official.department_id)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {request.kind === 'official' && (
+                <label>
+                  <input name="placement" type="checkbox" /> Allow placement and
+                  attendance management
+                </label>
+              )}
+              <button disabled={busy}>
+                {busy ? 'Approving…' : 'Approve access'}
+              </button>
+            </fieldset>
+          )}
+        </form>
       )}
+      {message && <p role="status">{message}</p>}
       {error && (
         <p role="alert" className="error">
           {error}

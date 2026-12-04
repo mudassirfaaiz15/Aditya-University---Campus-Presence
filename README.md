@@ -46,8 +46,8 @@ Faculty see present, absent, unmarked, and expected counts on **Placement Progra
 
 ## Campus ID registration
 
-On the sign-in page choose Student, Operator, or Official. Students use their university roll number. Operators and officials use their employee ID. Select Register to enter your one-time activation code and create a password. IDs are case-insensitive and preserve leading zeros. Existing demo and administrator accounts remain available through Existing email account.
+Choose Student, Operator, or Official on the sign-in page. Select Register and enter a university roll number for Students or an employee ID for Operators and Officials, plus a password. IDs are case-insensitive and preserve leading zeros. Existing demo and administrator accounts use Existing email account.
 
-In Admin, verify the ID and use Issue an activation code. An operator must be assigned to a faculty profile, and an official’s account must be linked to their own profile. Enable placement management only for officials authorized to run training programs. Give the code privately to the approved person. A code works once and expires after seven days. Campus ID accounts use an internal sign-in alias and do not have a recovery mailbox. Campus administrators handle password recovery.
+New users can sign in immediately to check their approval status. Administrators review campus identity and role in Admin → Registration requests. To approve an Operator, select the faculty member they assist. To approve an Official, select their own faculty profile and grant placement access only when authorized. Campus ID accounts use an internal sign-in alias. Campus administrators handle password recovery.
 
-Deploy the Supabase `campus-register` Edge Function with the configuration in `supabase/config.toml`. It verifies a one-time approval before using the function’s server-side Supabase credential to create the Auth user. The database applies the approved role and assignment when the Auth user is created.
+Deploy the Supabase campus-register Edge Function using supabase/config.toml. Its server-side credential creates the Auth account. A database trigger records the registration request, and the approved role and assignments are applied in a separate administrator transaction.

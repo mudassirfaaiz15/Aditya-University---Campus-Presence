@@ -55,7 +55,6 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
               kind,
               id: normalized,
               password,
-              activation: String(values.get('activation')).trim().toLowerCase(),
             },
           },
         )
@@ -71,7 +70,8 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
         }
         setMode('id')
         setNotice(
-          data?.message ?? 'Your campus account is ready. Sign in to continue.',
+          data?.message ??
+            'Account created. Sign in to check your approval status.',
         )
         return
       }
@@ -163,20 +163,10 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
           </label>
         )}
         {register && (
-          <label>
-            Activation code
-            <input
-              name="activation"
-              autoComplete="off"
-              required
-              maxLength={36}
-              aria-label="Activation code"
-              aria-describedby="activation-hint"
-            />
-            <small id="activation-hint">
-              Get a one-time code from your campus administrator.
-            </small>
-          </label>
+          <p>
+            Create an account with your campus ID and password. Your
+            administrator will review your access.
+          </p>
         )}
         <label>
           Password

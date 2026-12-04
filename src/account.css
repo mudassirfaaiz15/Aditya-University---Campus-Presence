@@ -52,17 +52,10 @@
 .signin p.auth-notice {
   color: #176044;
 }
-.activation-result {
-  display: grid;
-  gap: 5px;
-  padding: 12px;
-  border: 1px solid var(--campus-line);
-  border-radius: 9px;
-  background: #edf4fc;
-}
-.activation-result code {
-  user-select: all;
-  overflow-wrap: anywhere;
+.approval-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
 }
 .leave {
   background: #e4ebfc;
