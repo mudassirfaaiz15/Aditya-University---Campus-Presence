@@ -23,6 +23,7 @@ export const statuses: Record<string, string> = {
   available: 'Available in cabin',
   meeting: 'In a meeting',
   lunch: 'At lunch',
+  leave: 'On leave',
   unavailable: 'Unavailable',
   unconfirmed: 'Unconfirmed',
 }

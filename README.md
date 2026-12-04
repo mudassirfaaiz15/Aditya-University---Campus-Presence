@@ -43,3 +43,11 @@ The directory imports public teaching listings from the Aditya Engineering Colle
 For real faculty access, create an individual university account in Supabase Auth. In **Admin**, grant the **Official** role for cabin self-service or the **Faculty** role if the account also manages placement programs. Link the account to its profile in **Faculty self-service access**. Assistant assignments are configured separately. Run the demo SQL after the migrations to try both options with the fictional HOD.
 
 Faculty see present, absent, unmarked, and expected counts on **Placement Programs**, with links to recent sessions. Counts across sessions represent attendance records, so a student in two sessions is counted twice.
+
+## Campus ID registration
+
+On the sign-in page choose Student, Operator, or Official. Students use their university roll number. Operators and officials use their employee ID. Select Register to enter your one-time activation code and create a password. IDs are case-insensitive and preserve leading zeros. Existing demo and administrator accounts remain available through Existing email account.
+
+In Admin, verify the ID and use Issue an activation code. An operator must be assigned to a faculty profile, and an official’s account must be linked to their own profile. Enable placement management only for officials authorized to run training programs. Give the code privately to the approved person. A code works once and expires after seven days. Campus ID accounts use an internal sign-in alias and do not have a recovery mailbox. Campus administrators handle password recovery.
+
+Deploy the Supabase `campus-register` Edge Function with the configuration in `supabase/config.toml`. It verifies a one-time approval before using the function’s server-side Supabase credential to create the Auth user. The database applies the approved role and assignment when the Auth user is created.

@@ -1,3 +1,4 @@
+import { Enrollment } from './enrollment'
 import type { FormEvent } from 'react'
 import { db, read } from './data'
 import { useMutation, useQuery } from './query'
@@ -181,6 +182,7 @@ export function Admin() {
       {save.notice}
       {state.error && <p role="alert">{state.error}</p>}
       <div className="grid">
+        <Enrollment officials={officials} departments={departments} />
         <section className="card stack">
           <h2>Departments and offices</h2>
           <form
