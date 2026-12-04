@@ -95,8 +95,5 @@ Deno.serve(async (request: Request) => {
       'Campus registration could not be completed. Try again shortly.',
     )
   }
-  return reply(
-    201,
-    'Account created. Sign in with your ID and password to check your approval status.',
-  )
+  return reply(201, 'Account created.')
 })

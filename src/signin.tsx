@@ -19,13 +19,11 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
   const [identifier, setIdentifier] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const idLabel = kind === 'student' ? 'University roll number' : 'Employee ID'
   const register = mode === 'register'
   function switchMode(next: typeof mode) {
     setMode(next)
     setError('')
-    setNotice('')
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -34,7 +32,6 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
     const normalized = identifier.trim().toLowerCase()
     setBusy(true)
     setError('')
-    setNotice('')
     try {
       if (mode === 'email') {
         await signIn(String(values.get('email')).trim(), password)
@@ -45,10 +42,14 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
           'Enter a campus ID using 3–48 letters, numbers, hyphens or underscores. Start with a letter or number.',
         )
       }
+      const email =
+        (kind === 'student' ? 'student-' : 'employee-') +
+        normalized +
+        '@campus-id.example.com'
       if (register) {
         if (password !== values.get('confirmation'))
           throw new Error('The passwords do not match.')
-        const { data, error } = await db.functions.invoke<{ message: string }>(
+        const { error } = await db.functions.invoke<{ message: string }>(
           'campus-register',
           {
             body: {
@@ -69,16 +70,13 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
           )
         }
         setMode('id')
-        setNotice(
-          data?.message ??
-            'Account created. Sign in to check your approval status.',
-        )
+        try {
+          await signIn(email, password, kind)
+        } catch {
+          throw new Error('Account created. Enter your password to sign in.')
+        }
         return
       }
-      const email =
-        (kind === 'student' ? 'student-' : 'employee-') +
-        normalized +
-        '@campus-id.example.com'
       await signIn(email, password, kind)
     } catch (err) {
       setError((err as Error).message)
@@ -134,7 +132,6 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
                   onChange={() => {
                     setKind(option.id)
                     setError('')
-                    setNotice('')
                   }}
                 />
                 <span>{option.title}</span>
@@ -164,8 +161,8 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
         )}
         {register && (
           <p>
-            Create an account with your campus ID and password. Your
-            administrator will review your access.
+            Create an account with your campus ID and password. You will be
+            signed in automatically.
           </p>
         )}
         <label>
@@ -196,11 +193,6 @@ export function SignInPanel({ signIn }: { signIn: Login }) {
         {error && (
           <p className="error" role="alert">
             {error}
-          </p>
-        )}
-        {notice && (
-          <p className="auth-notice" role="status">
-            {notice}
           </p>
         )}
         <button type="submit" disabled={busy}>

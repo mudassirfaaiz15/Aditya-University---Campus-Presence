@@ -146,16 +146,11 @@ function App() {
           </p>
         ) : roles.length === 0 ? (
           <section className="card stack">
-            <h1>Access pending</h1>
+            <h1>Campus access unavailable</h1>
             <p>
-              Your account is signed in. A campus administrator needs to verify
-              your ID and approve access.
+              Your account currently has no active campus role. Contact your
+              campus administrator if your access was removed.
             </p>
-            <div>
-              <button onClick={() => window.location.reload()}>
-                Check approval
-              </button>
-            </div>
           </section>
         ) : (
           <Routes key={userId}>

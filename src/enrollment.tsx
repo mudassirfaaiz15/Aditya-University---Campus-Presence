@@ -63,19 +63,23 @@ export function Enrollment({
   }
   return (
     <section className="card stack">
-      <h2>Registration requests</h2>
-      <p>Verify the campus ID and role before approving access.</p>
+      <h2>Staff assignments</h2>
+      <p>
+        Verify the employee ID before linking access to a real faculty profile.
+      </p>
       {queue.error && (
         <p role="alert" className="error">
           {queue.error}
         </p>
       )}
       {!queue.data && !queue.error && <p role="status">Loading requests…</p>}
-      {queue.data?.length === 0 && <p>No pending requests.</p>}
+      {queue.data?.length === 0 && (
+        <p>No staff accounts waiting for a profile link.</p>
+      )}
       {!!queue.data?.length && (
         <form className="stack" onSubmit={approve}>
           <label>
-            Pending registration
+            Unlinked staff account
             <select
               value={selected}
               disabled={busy}
@@ -119,7 +123,7 @@ export function Enrollment({
                 </label>
               )}
               <button disabled={busy}>
-                {busy ? 'Approving…' : 'Approve access'}
+                {busy ? 'Approving…' : 'Confirm assignment'}
               </button>
             </fieldset>
           )}

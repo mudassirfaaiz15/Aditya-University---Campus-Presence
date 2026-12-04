@@ -5,6 +5,7 @@ export const configured = Boolean(url && key)
 export const db = createClient(
   url || 'http://localhost:54321',
   key || 'missing',
+  { auth: { persistSession: true, autoRefreshToken: true } },
 )
 export async function read<T>(
   request: PromiseLike<{ data: unknown; error: { message: string } | null }>,
