@@ -1,53 +1,192 @@
 # Campus Presence
 
-Real-Time Campus Presence Intelligence System · Final-year B.Tech project for Aditya University.
+**[▶ Open the live application on Vercel](https://aditya-campus-presence.vercel.app/)**
 
-## Run on Windows
+**Real-Time Campus Presence Intelligence System**
 
-Install Node.js 22 or newer with npm, then open the repository folder in VS Code.
+Final-year B.Tech project for Aditya University · Made by **Mudassir Faaiz &amp; Team**
 
-```powershell
-npm ci
-Copy-Item .env.example .env.local
-npm run dev
-npm run typecheck
-npm run build
+> Check whether a faculty member is available before you walk to their cabin. Run placement attendance from one roster, with a separate record for each session.
+
+<img src="public/campus.webp" alt="The entrance and main building of Aditya University" width="740" />
+
+[Features](#features) · [User roles](#user-roles) · [Architecture](#architecture) · [Setup](#setup) · [Demo walkthrough](#demo-walkthrough) · [Deployment](#deployment)
+
+## Project overview
+
+Campus Presence brings two everyday university tasks into one portal. The **Cabin Directory** lets students search for faculty and see availability confirmed by an official or their assigned operator. **Placement Programs** lets authorized staff import eligible students, take attendance, and review session totals.
+
+The interface uses Aditya-inspired blue and gold, a responsive layout, keyboard-accessible controls, and motion that respects the browser’s reduced-motion preference.
+
+## Features
+
+### Live faculty availability
+
+- Search by faculty name, designation, or department. Filter by department and cabin status, then open a faculty profile for published details.
+- Officials can update their own linked profile. Operators can update faculty profiles assigned to them.
+- Status labels include **Available in cabin**, **Unavailable**, **In a meeting**, **At lunch**, **On leave**, and **Unconfirmed**.
+- Each confirmation can include a note, an expected return time, and an expiry. Open directory pages receive updates through Supabase Realtime. Expired confirmations return to **Unconfirmed**. Campus times display in Asia/Kolkata.
+
+### Placement programs and attendance
+
+- Create a program for a company or training activity, then import its eligible roster from Excel or CSV.
+- Select the worksheet, review detected headers, adjust the column mapping, and resolve validation issues before importing.
+- Reimport to update matching roll numbers and add new students. Each session keeps the roster it had when it was created.
+- Mark students **Present**, **Absent**, or **Unmarked**, individually or in bulk. Morning and Evening sessions on the same date keep independent records.
+- Review expected, present, absent, and unmarked totals on the attendance dashboard. Totals across sessions count one attendance slot per eligible student per session.
+- Authorized staff can open an absent student’s contact and proctor details and export session attendance to CSV.
+
+### Ask Campus
+
+Ask questions such as “Where is the IT HOD’s cabin?” or “What sessions are scheduled for IBM Placement Preparation?” The endpoint uses current directory records and placement summaries available to the signed-in user. It uses Vercel AI Gateway when configured and falls back to a structured lookup when model access is unavailable. The live deployment has been verified in lookup mode.
+
+## User roles
+
+| Role | Sign-in identifier | Access |
+| --- | --- | --- |
+| Student | University roll number | Search the faculty directory, check availability, and use Ask Campus. |
+| Operator | Employee ID | Use the directory and update availability for assigned faculty profiles. |
+| Official | Employee ID | Use the directory and update availability for a linked faculty profile. Authorized officials can also manage placement programs and attendance. |
+| Administrator | Existing email account | Link faculty and operator accounts, manage role and program assignments, and maintain departments and profiles. |
+
+Students, operators, and officials select their account type during registration and choose a password. New accounts sign in automatically, with no activation code or portal approval screen. The session persists across refreshes and browser restarts until sign-out, session revocation, or removal of browser storage. Staff access to real profiles and placement programs follows administrator-managed assignments.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    User["Student, staff, or administrator"] --> UI["Campus Presence<br/>React and TypeScript on Vercel"]
+    UI --> Auth["Supabase Auth<br/>Sessions and sign-in"]
+    UI --> Register["Supabase Edge Function<br/>Campus ID registration"]
+    Register --> Auth
+    UI --> DB["Supabase PostgreSQL<br/>RLS and database functions"]
+    Auth --> DB
+    DB --> Live["Supabase Realtime<br/>Cabin status updates"]
+    Live --> UI
+    UI --> Chat["Vercel Function<br/>Ask Campus"]
+    Chat --> DB
+    Chat -. optional model .-> Gateway["Vercel AI Gateway"]
 ```
 
-In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the development project's Connect or API Keys panel. These two values are browser-visible. The local dev server serves both the UI and the authenticated chat endpoint.
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Frontend | React, TypeScript, Vite, React Router, Lucide | Portal navigation, forms, directory, and placement dashboards |
+| Identity | Supabase Auth and Edge Functions | Campus ID registration, sign-in, session refresh, and role provisioning |
+| Data | PostgreSQL, row-level security, and database functions | Faculty profiles, assignments, rosters, attendance, and access rules |
+| Live updates | Supabase Realtime | Directory refresh when cabin availability changes |
+| Imports | ExcelJS and Papa Parse | Read XLSX worksheets and CSV rosters in the browser |
+| Hosting | Vercel and Supabase | Frontend, chat endpoint, managed database, authentication, and Realtime |
 
-## Supabase and demo setup
+**Data model.** A placement program has its own roster and dated sessions. Each session snapshots its eligible roster and stores one attendance mark per student. Directory profiles are separate from authentication accounts. Faculty self-service links and operator assignments determine who can publish an availability update.
 
-1. Apply the SQL files in `supabase/migrations` in order on a fresh project. On a linked project with the Supabase CLI initialized, use `supabase db push`. For SQL Editor setup, run each migration once.
-2. To provision demo accounts, temporarily set `SUPABASE_SECRET_KEY` and a strong `DEMO_PASSWORD` in your PowerShell session. Then run `node --env-file=.env.local scripts/demo.mjs`. Clear the privileged environment variable when finished. The setup creates six role-specific accounts using addresses such as `student@campus-demo.example.com` and `admin@campus-demo.example.com`. The aliases are student, faculty, faculty-two, assistant, assistant-two, and admin. Rerunning the script rotates their passwords to the configured demo password.
-3. Run `supabase/demo-data.sql` in the development project's SQL Editor to create fictional officials, assignments, rosters, and attendance. For regular accounts, provision the account in Supabase Auth and assign its role from the Admin screen. Bootstrap the first administrator through trusted provisioning.
-4. Keep demo accounts and fictional data in development. Configure invite-only sign-in in the hosted Supabase dashboard before onboarding campus users.
+**Access controls.** Supabase Row Level Security enforces access on database requests. Placement student records and contact details are restricted to authorized staff. The registration Edge Function uses a server-side credential to create Auth users. Ask Campus receives directory data and authorized session summaries, with student rosters and contacts excluded from model input.
+
+## Setup
+
+### Requirements
+
+- Git and Node.js **22 or newer**, including npm
+- A Supabase project for development
+- A Supabase CLI session with access to that project
+
+### 1. Clone and configure
+
+```powershell
+git clone https://github.com/mudassirfaaiz15/Aditya-University---Campus-Presence.git campus-presence
+cd campus-presence
+npm ci
+Copy-Item .env.example .env.local
+```
+
+Add the following values in `.env.local`. The Supabase URL and publishable key come from your project’s Connect or API Keys panel.
+
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Browser and chat endpoint | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser and chat endpoint | Public API key for requests governed by RLS |
+| `AI_GATEWAY_API_KEY` | Server only, optional | AI Gateway credential for local model-backed chat or a deployment that uses a key |
+| `AI_GATEWAY_MODEL` | Server only, optional | Model slug. The default is `openai/gpt-4.1-mini` |
+| `SUPABASE_SECRET_KEY` | Demo provisioning process only | Creates demo users and assigns roles |
+| `DEMO_PASSWORD` | Demo provisioning process only | Password chosen for the demo accounts. Use at least 16 characters |
+
+### 2. Apply migrations and deploy registration
+
+Replace `YOUR_PROJECT_REF` with your development project reference. The migrations install the schema and policies and seed the published faculty directory.
+
+```powershell
+npx supabase login
+npx supabase link --project-ref YOUR_PROJECT_REF
+npx supabase db push
+npx supabase functions deploy campus-register
+```
+
+The function configuration lives in `supabase/config.toml`. It supports registration before sign-in and creates the account through the server-side Supabase Admin API. [Supabase CLI reference](https://supabase.com/docs/reference/cli/supabase-db-push) · [Edge Function deployment guide](https://supabase.com/docs/guides/functions/deploy)
+
+### 3. Run the app
+
+```powershell
+npm run dev
+```
+
+Open [the local development site](http://127.0.0.1:5173/). The Vite dev server also serves the local chat endpoint. Run `npm run typecheck` for TypeScript validation and `npm run build` to produce the deployment bundle.
+
+If PowerShell cannot find npm, install Node.js with npm, reopen VS Code, then check `node --version` and `npm --version`. [Node.js downloads](https://nodejs.org/en/download)
 
 ## Demo walkthrough
 
-- Faculty opens **IBM Placement Preparation** and **Cloud Support Workshop** and sees that their rosters are separate. Download the sample CSV from the Roster tab. In Excel, format the roll and phone columns as Text before entering values. Upload an XLSX or CSV, choose the worksheet and column mapping, review the preview, and import. Repeat the import and check the added and updated totals.
-- Open Morning and Evening on IBM. The sample student is Present in Morning and Absent in Evening. The second student starts Unmarked. Select an absent name to see its contact panel, and use **Export CSV** to download attendance.
-- In another browser profile sign in as Student. Sign in as Assistant and update the assigned HOD with a one-minute expiry. Watch the student directory update, then switch to Unconfirmed when the expiry arrives. The second assistant is assigned to the Dean.
-- Ask Campus can look up current cabin availability and authorized placement session summaries. It uses a live directory lookup when a model is unavailable. The AI request only receives relevant directory fields and accessible program/session summaries. It does not receive attendance rosters or contacts.
+To reproduce the demo on your own Supabase project, supply `SUPABASE_SECRET_KEY` and `DEMO_PASSWORD` in your provisioning environment, then run:
 
-## Vercel and AI
+```powershell
+node --env-file=.env.local scripts/demo.mjs
+```
 
-Import the GitHub project into Vercel with the Vite preset, add the two public Supabase environment variables, and deploy. The SPA rewrite includes direct route refresh and leaves `/api/chat` available to the chat function.
+Run [supabase/demo-data.sql](supabase/demo-data.sql) in that project’s SQL Editor. The script provisions the accounts below. Re-running it sets their passwords to the configured demo password. The SQL seeds fictional officials, sample programs, rosters, and attendance. Choose **Existing email account** on the sign-in screen.
 
-The chat function supports Vercel AI Gateway authentication through the Vercel OIDC token or a server-only `AI_GATEWAY_API_KEY`. For AI in local development, supply a gateway key in `.env.local`. Optionally set `AI_GATEWAY_MODEL` to a supported model slug. The default is `openai/gpt-4.1-mini`. The AI route verifies Supabase Auth, uses the user's token for RLS-scoped reads, and limits model calls per account. Availability comes from the campus application database. Campus data changes should be entered through the app.
+| Demo account | Email |
+| --- | --- |
+| Student | `student@campus-demo.example.com` |
+| Placement faculty | `faculty@campus-demo.example.com` |
+| Second faculty account | `faculty-two@campus-demo.example.com` |
+| Assigned operator | `assistant@campus-demo.example.com` |
+| Second operator | `assistant-two@campus-demo.example.com` |
+| Administrator | `admin@campus-demo.example.com` |
 
-## Faculty directory and availability
+1. **Show a live cabin update.** Open two browser profiles. Sign in as the student in one and the assigned operator in the other. Update the fictional HOD’s status, then observe the directory refresh in the student session.
+2. **Import a roster.** Sign in as placement faculty and open **IBM Placement Preparation → Roster → Import Student List**. Download the sample template or upload your own spreadsheet, review the preview, and confirm the import.
+3. **Compare sessions.** Open Morning and Evening. Mark the same student Present in one and Absent in the other. Return to **Placement Programs** to review the dashboard and open a session to export attendance.
+4. **Try Ask Campus.** Ask for an official’s reported availability or a placement program’s session details. Compare the response using student and faculty accounts.
 
-The directory imports public teaching listings from the Aditya Engineering College department pages. The December 2026 snapshot covers 14 departments, including IT, CSE, Data Science, and AI & ML. Profile details link back to the source department and to official profiles or professional pages when supplied. The hero photograph is from the Aditya University website. Cabin locations and confirmations are maintained in Campus Presence.
+### Roster format
 
-For real faculty access, create an individual university account in Supabase Auth. In **Admin**, grant the **Official** role for cabin self-service or the **Faculty** role if the account also manages placement programs. Link the account to its profile in **Faculty self-service access**. Assistant assignments are configured separately. Run the demo SQL after the migrations to try both options with the fictional HOD.
+The importer accepts `.xlsx` and `.csv`. **Roll No** and **Student Name** are required. Optional fields include Department, Section, Mobile, Email, Proctor Name, and Proctor Contact. Store roll numbers and phone numbers as Excel **Text** to preserve leading zeros.
 
-Faculty see present, absent, unmarked, and expected counts on **Placement Programs**, with links to recent sessions. Counts across sessions represent attendance records, so a student in two sessions is counted twice.
+| Roll No | Student Name | Department | Section |
+| --- | --- | --- | --- |
+| 001DEMO | Anika Rao | Computing | A |
+| 002DEMO | Ravi Menon | Computing | A |
 
-## Campus ID registration
+## Deployment
 
-Choose Student, Operator, or Official on the sign-in page. Select Register and enter a university roll number for Students or an employee ID for Operators and Officials, plus a password. IDs are case-insensitive and preserve leading zeros. Existing demo and administrator accounts use Existing email account.
+1. Apply the database migrations and deploy `campus-register` to the intended Supabase project.
+2. Import this GitHub repository into Vercel using the **Vite** framework preset. The build command is `npm run build` and the output directory is `dist`.
+3. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the appropriate environment. Enable Vercel OIDC for AI Gateway or set the server-only `AI_GATEWAY_API_KEY`, if using model-backed chat.
+4. Deploy and verify registration, session persistence, direct links, and the live cabin directory. The SPA rewrite in [vercel.json](vercel.json) handles direct navigation while `/api/chat` routes to the Vercel Function. [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite)
 
-Registration signs users in automatically. The browser retains the Supabase session across refreshes and visits until sign-out, revocation, or browser storage is cleared. Students enter the directory immediately. Operators and officials can open the portal and availability page immediately. Administrators use Staff assignments to link staff to the correct faculty profile and grant placement access where authorized. Campus administrators handle password recovery.
+## Repository guide
 
-Deploy the Supabase campus-register Edge Function using supabase/config.toml. Its server-side credential creates the Auth account. A database trigger grants immediate portal access and queues staff profile assignments for administrators.
+| Path | What it contains |
+| --- | --- |
+| [src/](src/) | React screens, navigation, styles, and Supabase integration |
+| [api/chat.js](api/chat.js) | Authenticated Ask Campus endpoint and lookup fallback |
+| [supabase/functions/campus-register/](supabase/functions/campus-register/) | Server-side campus ID registration |
+| [supabase/migrations/](supabase/migrations/) | Versioned schema, access policies, and faculty seed data |
+| [supabase/demo-data.sql](supabase/demo-data.sql) | Fictional profiles, programs, and attendance for demonstrations |
+| [scripts/demo.mjs](scripts/demo.mjs) | Repeatable demo account provisioning |
+
+## Faculty data and credits
+
+The December 2026 snapshot includes **434 published teaching profiles across 14 departments**. Where available, profiles include qualifications, experience, a photo, and a link to the source profile. Campus Presence stores cabin confirmations separately from the published faculty listings. [IT](https://aec.edu.in/departments/it) · [CSE](https://aec.edu.in/departments/cse) · [Data Science](https://aec.edu.in/departments/data-science) · [AI &amp; ML](https://aec.edu.in/departments/aiml)
+
+Campus photograph from the [Aditya University website](https://www.adityauniversity.in/).
+
+**Made by Mudassir Faaiz &amp; Team**
