@@ -202,7 +202,7 @@ function App() {
           University website <ArrowRight size={14} aria-hidden="true" />
         </a>
         <p className="maker-credit">
-          Made by <strong>MD Mudassir Faaiz &amp; Team</strong>
+          Made by <strong>Mudassir Faaiz &amp; Team</strong>
         </p>
       </footer>
     </>
