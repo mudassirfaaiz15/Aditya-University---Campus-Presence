@@ -1,1 +1,37 @@
-# Aditya-University---Campus-Presence
+# Campus Presence
+
+Real-Time Campus Presence Intelligence System · Final-year B.Tech project for Aditya University.
+
+## Run on Windows
+
+Install Node.js 22 or newer with npm, then open the repository folder in VS Code.
+
+```powershell
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
+npm run typecheck
+npm run build
+```
+
+In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from the development project's Connect or API Keys panel. These two values are browser-visible. The local dev server serves both the UI and the authenticated chat endpoint.
+
+## Supabase and demo setup
+
+1. Apply the SQL files in `supabase/migrations` in order on a fresh project. On a linked project with the Supabase CLI initialized, use `supabase db push`. For SQL Editor setup, run each migration once.
+2. To provision demo accounts, temporarily set `SUPABASE_SECRET_KEY` and a strong `DEMO_PASSWORD` in your PowerShell session. Then run `node --env-file=.env.local scripts/demo.mjs`. Clear the privileged environment variable when finished. The setup creates six role-specific accounts using addresses such as `student@campus-demo.example.com` and `admin@campus-demo.example.com`. The aliases are student, faculty, faculty-two, assistant, assistant-two, and admin. Rerunning the script rotates their passwords to the configured demo password.
+3. Run `supabase/demo-data.sql` in the development project's SQL Editor to create fictional officials, assignments, rosters, and attendance. For regular accounts, provision the account in Supabase Auth and assign its role from the Admin screen. Bootstrap the first administrator through trusted provisioning.
+4. Keep demo accounts and fictional data in development. Configure invite-only sign-in in the hosted Supabase dashboard before onboarding campus users.
+
+## Demo walkthrough
+
+- Faculty opens **IBM Placement Preparation** and **Cloud Support Workshop** and sees that their rosters are separate. Download the sample CSV from the Roster tab. In Excel, format the roll and phone columns as Text before entering values. Upload an XLSX or CSV, choose the worksheet and column mapping, review the preview, and import. Repeat the import and check the added and updated totals.
+- Open Morning and Evening on IBM. The sample student is Present in Morning and Absent in Evening. The second student starts Unmarked. Select an absent name to see its contact panel, and use **Export CSV** to download attendance.
+- In another browser profile sign in as Student. Sign in as Assistant and update the assigned HOD with a one-minute expiry. Watch the student directory update, then switch to Unconfirmed when the expiry arrives. The second assistant is assigned to the Dean.
+- Ask Campus can look up current cabin availability and authorized placement session summaries. It uses a live directory lookup when a model is unavailable. The AI request only receives relevant directory fields and accessible program/session summaries. It does not receive attendance rosters or contacts.
+
+## Vercel and AI
+
+Import the GitHub project into Vercel with the Vite preset, add the two public Supabase environment variables, and deploy. The SPA rewrite includes direct route refresh and leaves `/api/chat` available to the chat function.
+
+The chat function supports Vercel AI Gateway authentication through the Vercel OIDC token or a server-only `AI_GATEWAY_API_KEY`. For AI in local development, supply a gateway key in `.env.local`. Optionally set `AI_GATEWAY_MODEL` to a supported model slug. The default is `openai/gpt-4.1-mini`. The AI route verifies Supabase Auth, uses the user's token for RLS-scoped reads, and limits model calls per account. Availability comes from the campus application database. Campus data changes should be entered through the app.
