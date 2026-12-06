@@ -1,0 +1,186 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'DM Serif Display', ui-serif, Georgia, 'Times New Roman', serif;
+
+  /* "Lagoon & Copper" — this edition's own palette: deep lagoon teal, warm copper and
+     soft amber on a cool mineral canvas. */
+  --color-brand: #0F766E;
+  --color-brand-deep: #115E59;
+  --color-navy: #0C2A2E;
+  --color-orange: #D9773C;
+  --color-coral: #E8894A;
+  --color-teal: #0F766E;
+  --color-gold: #C9962E;
+  --color-gold-soft: #F8F0E2;
+  --color-sky: #E7F4F1;
+
+  --color-ink: #10292C;
+  --color-ink-2: #3C5558;
+  --color-muted: #5F7577;
+  --color-canvas: #F4F7F5;
+  --color-line: #DDE6E1;
+  --color-subtle: #ECF2EF;
+
+--color-st-available: #16a34a;
+  --color-st-unavailable: #dc2626;
+  --color-st-meeting: #d97706;
+  --color-st-lunch: #ea580c;
+  --color-st-leave: #64748b;
+  --color-st-unconfirmed: #94a3b8;
+
+  --radius-card: 12px;
+  --shadow-card: 0 1px 2px rgb(12 42 46 / 0.04), 0 6px 20px -10px rgb(12 42 46 / 0.10);
+  --shadow-lift: 0 2px 4px rgb(12 42 46 / 0.05), 0 12px 28px -10px rgb(12 42 46 / 0.18);
+}
+
+@property --mx { syntax: '<percentage>'; inherits: true; initial-value: 30%; }
+@property --my { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+
+@keyframes ken-burns { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
+@keyframes orb-float { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(40px, -30px, 0) scale(1.15); } }
+@keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes aurora { 0% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); } 50% { transform: translate3d(5%, 3%, 0) rotate(8deg) scale(1.08); } 100% { transform: translate3d(-3%, 5%, 0) rotate(-6deg) scale(1.02); } }
+@keyframes shimmer-border { to { --rim-angle: 360deg; } }
+@property --rim-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-canvas text-ink font-sans antialiased; font-size: 15px; line-height: 1.6; font-feature-settings: 'ss01', 'cv11'; }
+  h1, h2, h3, h4 { @apply text-ink; letter-spacing: -0.015em; }
+  .font-display, .page-title { font-synthesis: none; letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: #F6DCC4; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  .card { @apply rounded-[var(--radius-card)] border border-line bg-white; box-shadow: var(--shadow-card); }
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-[14px] text-ink placeholder:text-muted/70 transition
+      focus:border-brand focus:ring-4 focus:ring-brand/10 focus:outline-none disabled:bg-subtle;
+  }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-ink-2; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-ink-2 transition hover:border-brand/40 hover:text-brand; }
+  .chip-active { @apply border-navy bg-navy text-white hover:text-white; }
+  .page-title { @apply font-display text-[28px] font-semibold leading-tight sm:text-[32px]; }
+  .section-title { @apply text-[17px] font-bold sm:text-[18px]; }
+  .eyebrow { @apply text-[11.5px] font-bold uppercase tracking-[0.16em] text-gold; }
+  .gold-rule { @apply block h-[3px] w-12 rounded-full bg-gold; }
+  .photo-hero { background-size: cover; background-position: center; }
+  .skeleton { @apply animate-pulse rounded-md bg-subtle; }
+
+  /* ── Liquid glass ─────────────────────────────────────────────────────────
+     Layers: a tinted frosted fill (backdrop blur + saturation), a specular light that follows
+     the pointer (--mx / --my, set by useLiquidPointer), and a gradient rim drawn by ::before
+     that is bright where light hits the top-left edge and fades towards the bottom-right.
+     .glass-sheen adds a light band that glides across on hover. */
+  .glass, .glass-clear, .glass-navy, .glass-panel, .glass-card { position: relative; isolation: isolate; }
+  .glass {
+    background:
+      radial-gradient(120% 140% at var(--mx) var(--my), rgb(255 255 255 / 0.55), transparent 45%),
+      linear-gradient(135deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.30));
+    -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.04);
+    backdrop-filter: blur(28px) saturate(200%) brightness(1.04);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.9), inset 0 -8px 20px -12px rgb(255 255 255 / 0.5),
+      0 12px 40px -10px rgb(12 42 46 / 0.28), 0 2px 6px -2px rgb(12 42 46 / 0.08);
+    transition: --mx 0.35s ease-out, --my 0.35s ease-out, box-shadow 0.3s;
+  }
+  .glass-clear {
+    background:
+      radial-gradient(120% 160% at var(--mx) var(--my), rgb(255 255 255 / 0.32), transparent 50%),
+      linear-gradient(135deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.05));
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.6), 0 10px 30px -10px rgb(0 0 0 / 0.4);
+    transition: --mx 0.35s ease-out, --my 0.35s ease-out;
+  }
+  .glass-navy {
+    background:
+      radial-gradient(120% 160% at var(--mx) var(--my), rgb(255 255 255 / 0.28), transparent 50%),
+      linear-gradient(135deg, rgb(17 140 128 / 0.94), rgb(12 42 46 / 0.9));
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(170%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.4), inset 0 -6px 14px -8px rgb(0 0 0 / 0.35),
+      0 10px 26px -10px rgb(12 42 46 / 0.6);
+    transition: --mx 0.35s ease-out, --my 0.35s ease-out, filter 0.2s, transform 0.2s;
+  }
+  .glass-panel {
+    background:
+      radial-gradient(120% 140% at var(--mx) var(--my), rgb(255 255 255 / 0.16), transparent 50%),
+      linear-gradient(150deg, rgb(12 42 46 / 0.5), rgb(12 42 46 / 0.18));
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.35), 0 24px 60px -24px rgb(0 0 0 / 0.6);
+    transition: --mx 0.4s ease-out, --my 0.4s ease-out;
+  }
+  /* Opaque-enough glass for menus, dialogs and floating panels over app content. */
+  .glass-card {
+    background:
+      radial-gradient(120% 120% at var(--mx) var(--my), rgb(255 255 255 / 0.7), transparent 55%),
+      linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(246 250 248 / 0.82));
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.95), 0 24px 60px -20px rgb(12 42 46 / 0.35), 0 2px 8px -2px rgb(12 42 46 / 0.08);
+  }
+  /* Specular rim */
+  .glass::before, .glass-clear::before, .glass-navy::before, .glass-panel::before, .glass-card::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 30%, rgb(255 255 255 / 0.06) 55%, rgb(255 255 255 / 0.45));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .glass-card::before { background: linear-gradient(140deg, rgb(255 255 255 / 1), rgb(214 226 220 / 0.9) 40%, rgb(214 226 220 / 0.7)); }
+  /* Copper glint travelling round the rim of primary glass buttons */
+  .glass-navy:hover::before {
+    background: conic-gradient(from var(--rim-angle), rgb(255 255 255 / 0.15), rgb(232 137 74 / 0.95) 12%, rgb(255 255 255 / 0.7) 18%, rgb(255 255 255 / 0.08) 30%, rgb(255 255 255 / 0.15));
+    animation: shimmer-border 2.4s linear infinite;
+  }
+  .glass-navy::before { background: linear-gradient(140deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08) 40%, rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.3)); }
+
+  .glass-sheen { position: relative; overflow: hidden; isolation: isolate; }
+  .glass-sheen::after {
+    content: ''; position: absolute; inset: -40% auto -40% -60%; width: 45%; z-index: 1; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.4), transparent);
+    transform: translateX(0) skewX(-18deg); transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .glass-sheen:hover::after, .glass-sheen:focus-visible::after { transform: translateX(420%) skewX(-18deg); }
+
+  /* Slow lagoon/copper aurora behind the app canvas — painted on its own GPU layer. */
+  .aurora { position: fixed; inset: -20%; z-index: -1; pointer-events: none; opacity: 0.55;
+    background: radial-gradient(40% 35% at 20% 15%, rgb(15 118 110 / 0.16), transparent 70%),
+                radial-gradient(35% 30% at 85% 10%, rgb(232 137 74 / 0.14), transparent 70%),
+                radial-gradient(45% 40% at 70% 90%, rgb(201 150 46 / 0.10), transparent 70%);
+    animation: aurora 38s ease-in-out infinite alternate; will-change: transform; }
+
+  /* Reading progress line under the header */
+  .scroll-progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 60; transform-origin: 0 50%;
+    background: linear-gradient(90deg, #0F766E, #14B8A6 45%, #E8894A); box-shadow: 0 0 12px rgb(20 184 166 / 0.6); }
+
+  /* Lift on hover for interactive cards */
+  .lift { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s; }
+  .lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift), 0 0 0 1px rgb(15 118 110 / 0.12); }
+
+  /* Slow drift on hero photos */
+  .ken-burns { animation: ken-burns 28s ease-in-out infinite alternate; transform-origin: 60% 50%; will-change: transform; }
+
+  /* Soft floating light orbs behind glass on photo heroes */
+  .orb { position: absolute; border-radius: 9999px; filter: blur(40px); opacity: 0.55; pointer-events: none; animation: orb-float 16s ease-in-out infinite alternate; }
+
+  /* Live dot pulse */
+  .pulse-ring { position: relative; }
+  .pulse-ring::after { content: ''; position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+  body { background: white; }
+  .card { box-shadow: none; }
+}

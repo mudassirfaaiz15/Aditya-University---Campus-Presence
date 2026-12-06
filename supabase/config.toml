@@ -1,4 +1,0 @@
-project_id = "campus-presence"
-
-[functions.campus-register]
-verify_jwt = false
