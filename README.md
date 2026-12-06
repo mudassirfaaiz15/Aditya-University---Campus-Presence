@@ -10,7 +10,7 @@
 
 Live faculty availability, placement attendance and a campus assistant for Aditya University.
 
-[**Open the live site →**](https://aditya-campus-presence.vercel.app)
+[Live demo](https://aditya-campus-presence.vercel.app) · [Documentation](docs/) · [Security](docs/SECURITY.md) · [Test results](docs/TESTING.md)
 
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
@@ -62,29 +62,29 @@ Students lose time walking to empty cabins, and placement teams still take atten
 
 | | |
 |---|---|
-| 🟢 **Live status everywhere** | Available · Unavailable · In a meeting · On leave · At lunch · Unconfirmed. One versioned database row per faculty member, broadcast over Supabase Realtime to every signed-in user. |
-| ⏱️ **Teams-style presence** | Pick a status, choose how long it lasts (30 min, 1 h, 2 h, today, this week or a custom time), add a message students can see, or reset it. |
-| 📅 **Calendar that drives presence** | Day, work-week, week and month views. A meeting can switch the status to *In a meeting* and restore the previous status and message when it ends. |
-| 🕔 **Automatic 5 PM reset** | Every status returns to *Unconfirmed* at 5:00 PM IST, Monday to Saturday, plus a one-minute server tick (`pg_cron`). Works even when nobody has the site open. |
-| 🙋 **Self-service linking** | Officials search their name and confirm *“Yes, this is me”*; no admin approval. Operators choose the officials they assist, and officials can remove any operator. Every change is audit-logged. |
-| 🎓 **Placement programs for every official** | Excel/CSV roster import with header detection, column mapping, validation and preview. Morning/evening sessions, bulk and individual attendance, tap-to-call for absentees, analytics, CSV/Excel export. Each official sees only their own programs. |
-| 🤖 **Ask Campus** | Instant lookups for common questions (*“Is Dr. … available?”*, *“Who is the registrar?”*) plus an AI model for open questions. Read-only and role-aware. |
-| 🛡️ **Admin console** | Users and roles, verified employee registry, operator assignments, placement permissions, faculty data edits and the audit log. |
-| 🗑️ **Delete my account** | Any user can permanently delete their account from **My Profile** after an *“Are you sure?”* confirmation. |
-| 📱 **Installable app** | Works as a PWA on phones and desktops. Responsive, keyboard accessible, reduced-motion aware, print-friendly attendance sheets. |
+| **Live status everywhere** | Available · Unavailable · In a meeting · On leave · At lunch · Unconfirmed. One versioned database row per faculty member, broadcast over Supabase Realtime to every signed-in user. |
+| **Teams-style presence** | Pick a status, choose how long it lasts (30 min, 1 h, 2 h, today, this week or a custom time), add a message students can see, or reset it. |
+| **Calendar that drives presence** | Day, work-week, week and month views. A meeting can switch the status to *In a meeting* and restore the previous status and message when it ends. |
+| **Automatic 5 PM reset** | Every status returns to *Unconfirmed* at 5:00 PM IST, Monday to Saturday, plus a one-minute server tick (`pg_cron`). Works even when nobody has the site open. |
+| **Self-service linking** | Officials search their name and confirm *“Yes, this is me”*; no admin approval. Operators choose the officials they assist, and officials can remove any operator. Every change is audit-logged. |
+| **Placement programs for every official** | Excel/CSV roster import with header detection, column mapping, validation and preview. Morning/evening sessions, bulk and individual attendance, tap-to-call for absentees, analytics, CSV/Excel export. Each official sees only their own programs. |
+| **Ask Campus** | Instant lookups for common questions (*“Is Dr. … available?”*, *“Who is the registrar?”*) plus an AI model for open questions. Read-only and role-aware. |
+| **Admin console** | Users and roles, verified employee registry, operator assignments, placement permissions, faculty data edits and the audit log. |
+| **Delete my account** | Any user can permanently delete their account from **My Profile** after an *“Are you sure?”* confirmation. |
+| **Installable app** | Works as a PWA on phones and desktops. Responsive, keyboard accessible, reduced-motion aware, print-friendly attendance sheets. |
 
 ## Who can do what
 
 | Capability | Student | Operator | Official | Admin |
 |---|:-:|:-:|:-:|:-:|
-| Search the cabin directory and see live status | ✅ | ✅ | ✅ | ✅ |
-| Bookmarks and “notify me when available” | ✅ | ✅ | ✅ | ✅ |
-| Ask Campus | ✅ | ✅ | ✅ | ✅ |
-| Update their own status and calendar | — | — | ✅ | ✅ |
-| Update status for officials they assist | — | ✅ | — | ✅ |
-| Placement programs, attendance and reports | — | — | ✅ (own programs) | ✅ |
-| Manage users, roles, registry and audit log | — | — | — | ✅ |
-| Delete their own account | ✅ | ✅ | ✅ | ✅* |
+| Search the cabin directory and see live status | Yes | Yes | Yes | Yes |
+| Bookmarks and “notify me when available” | Yes | Yes | Yes | Yes |
+| Ask Campus | Yes | Yes | Yes | Yes |
+| Update their own status and calendar | No | No | Yes | Yes |
+| Update status for officials they assist | No | Yes | No | Yes |
+| Placement programs, attendance and reports | No | No | Own programs | Yes |
+| Manage users, roles, registry and audit log | No | No | No | Yes |
+| Delete their own account | Yes | Yes | Yes | Yes* |
 
 <sub>\* The last remaining administrator cannot delete their account.</sub>
 
