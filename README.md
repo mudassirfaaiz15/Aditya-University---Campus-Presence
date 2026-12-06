@@ -4,13 +4,15 @@
 
 A real-time faculty availability, placement-attendance and campus-assistant platform built as a final-year B.Tech IT project for Aditya University. Students see who is in their cabin right now; officials set their status once and everyone sees the same canonical state instantly; placement faculty run Excel-driven rosters and session attendance with analytics; and **Ask Campus** answers questions from live data.
 
-### This edition — "Lagoon & Copper"
+### This edition — minimal liquid glass
 
-This repository is the original Campus Presence project, rebuilt on the current platform with every feature, its own visual identity and the original campus photograph kept as the hero, sign-in and dashboard background:
+This repository is the original Campus Presence project, rebuilt on the current platform with every feature and a calm, minimal, Apple-inspired design:
 
-- **Palette & type:** deep lagoon teal, warm copper and amber on a cool mineral canvas; Manrope for text, DM Serif Display for headings.
-- **Liquid glass:** frosted, pointer-lit glass header, buttons, menus, dialogs and panels with a specular rim; primary buttons carry a copper glint that travels around the rim on hover.
-- **Ultra-smooth motion:** inertial smooth scrolling (Lenis), a teal-to-copper reading-progress line, blur-and-rise page transitions, a slow aurora behind the app, Ken Burns photo drift and spring-animated dialogs. All motion is disabled automatically for visitors who prefer reduced motion.
+- **Photography:** the aerial campus view leads the home page and dashboard; the main-gate photograph sits beside sign-in and in the campus section. Each photo is served as AVIF with a WebP fallback at several sizes, never stretched by the browser, with a blurred placeholder that fades into the real image.
+- **Type & colour:** Geist for all text, Instrument Serif italics for accents, Apple-style neutrals with a single lagoon-teal accent and a touch of copper. Fonts are self-hosted (no third-party font requests).
+- **Logo:** a new glass app-icon mark — a white location pin with a copper "presence" dot — used for the favicon and installable app icons.
+- **Liquid glass:** frosted, pointer-lit header, buttons, menus, dialogs and floating cards with a specular rim.
+- **Motion:** inertial smooth scrolling, a hero photo that grows into place as you scroll, soft fade-and-rise reveals, page transitions and a reading-progress line — all on the GPU, all disabled for visitors who prefer reduced motion.
 
 > Academic project. Not an official Aditya University system. Faculty data comes from the university's public websites; all student data is fictional.
 
@@ -111,7 +113,7 @@ erDiagram
 
 ## Tech stack
 
-React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Radix UI · Motion · Lenis · TanStack Query · React Hook Form + Zod · Recharts · ExcelJS · PapaParse · Supabase (Postgres, Auth, Realtime, pg_cron) · Vercel Functions · AI SDK 7 + Vercel AI Gateway · Vitest · Playwright.
+React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Radix UI · Motion · Lenis · Geist & Instrument Serif (self-hosted) · TanStack Query · React Hook Form + Zod · Recharts · ExcelJS · PapaParse · Supabase (Postgres, Auth, Realtime, pg_cron) · Vercel Functions · AI SDK 7 + Vercel AI Gateway · Vitest · Playwright.
 
 ## Running locally
 

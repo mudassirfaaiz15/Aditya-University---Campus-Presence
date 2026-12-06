@@ -1,3 +1,4 @@
+import { CampusImage } from '@/components/media/CampusImage';
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
@@ -111,14 +112,12 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <div className="grid min-h-[calc(100dvh-72px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <aside className="relative isolate hidden overflow-hidden bg-navy lg:sticky lg:top-0 lg:-mt-[72px] lg:block lg:h-dvh lg:self-start">
-        <img src="/campus.webp" alt="" className="ken-burns absolute inset-0 -z-20 h-full w-full object-cover" />
-        <span aria-hidden className="orb -z-10 bottom-[10%] left-[-10%] h-72 w-72 bg-brand/45" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy/90 via-navy/30 to-transparent" />
+      <aside className="relative isolate hidden overflow-hidden bg-ink lg:sticky lg:top-0 lg:-mt-[72px] lg:block lg:h-dvh lg:self-start">
+        <CampusImage photo="gate" priority alt="" sizes="50vw" className="absolute inset-0 -z-20 h-full w-full" imgClassName="ken-burns" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div className="flex h-full flex-col justify-end p-10 xl:p-12">
           <motion.div initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }} className="glass-panel max-w-md rounded-[28px] p-8 text-white">
-            <span className="gold-rule" />
-            <p className="mt-5 font-display text-[32px] font-semibold leading-[1.15] [text-shadow:0_2px_16px_rgb(11_35_67/0.45)]">Know who’s in, <span className="italic text-gold">before you walk over.</span></p>
+            <p className="text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] text-white">Know who’s in, <span className="font-serif italic text-[#5EEAD4]">before you walk over.</span></p>
           </motion.div>
         </div>
       </aside>
@@ -126,14 +125,14 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="w-full max-w-[460px]">
         <div>
           <p className="eyebrow">{isRegister ? 'Get started' : 'Sign in'}</p>
-          <h1 className="mt-2 font-display text-[32px] font-semibold leading-tight">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
+          <h1 className="mt-2 text-[34px] font-semibold leading-tight tracking-[-0.035em]">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
           <p className="mt-2 text-[14.5px] text-muted">{isRegister ? 'No activation code needed.' : 'Use your roll number or employee ID.'}</p>
 
           <div className="mt-6 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Account category">
             {CATEGORIES.map((c) => (
               <button key={c.id} type="button" role="radio" aria-checked={kind === c.id} onClick={() => setKind(c.id)}
                 className={cn('group relative isolate rounded-xl border p-3 text-left transition-[border-color,transform] duration-300 hover:-translate-y-0.5', kind === c.id ? 'border-transparent' : 'border-line bg-white/60 hover:border-navy/30')}>
-                {kind === c.id && <motion.span layoutId="category-active" className="glass absolute inset-0 -z-10 rounded-xl ring-1 ring-navy" transition={{ type: 'spring', stiffness: 420, damping: 32 }} />}
+                {kind === c.id && <motion.span layoutId="category-active" className="glass absolute inset-0 -z-10 rounded-xl ring-1 ring-brand/60" transition={{ type: 'spring', stiffness: 420, damping: 32 }} />}
                 <c.icon className={cn('h-5 w-5 transition-transform duration-300 group-hover:scale-110', kind === c.id ? 'text-gold' : 'text-muted')} />
                 <p className="mt-1.5 text-[13.5px] font-semibold">{c.label}</p>
                 <p className="hidden text-[11px] leading-tight text-muted sm:block">{c.desc}</p>

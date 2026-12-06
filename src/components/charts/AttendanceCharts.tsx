@@ -81,7 +81,7 @@ export function MorningEvening({ sessions }: { sessions: SessionSummary[] }) {
           <XAxis dataKey="name" tick={{ fontSize: 12 }} />
           <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
           <Tooltip {...tip} />
-          <Bar dataKey="attendance" name="Attendance %" radius={[6, 6, 0, 0]}>{groups.map((g, i) => <Cell key={g.name} fill={[C.brand, C.orange, '#0C2A2E'][i]} />)}</Bar>
+          <Bar dataKey="attendance" name="Attendance %" radius={[6, 6, 0, 0]}>{groups.map((g, i) => <Cell key={g.name} fill={[C.brand, C.orange, '#1D1D1F'][i]} />)}</Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>

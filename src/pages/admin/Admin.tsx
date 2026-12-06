@@ -250,7 +250,7 @@ export default function Admin() {
       <PageHeader eyebrow="Administration" title="Admin Console" description="Users, roles, verified employee registry, faculty data and audit trail." />
       <div className="mb-5 grid grid-cols-3 gap-3">
         <StatCard label="Accounts" value={stats.data?.users ?? '…'} />
-        <StatCard label="Faculty profiles" value={stats.data?.faculty ?? '…'} accent="#0C2A2E" />
+        <StatCard label="Faculty profiles" value={stats.data?.faculty ?? '…'} accent="#1D1D1F" />
         <StatCard label="Placement programs" value={stats.data?.programs ?? '…'} accent="#D9773C" />
       </div>
       <Tabs.Root value={tab} onValueChange={(t) => navigate(`/admin/${t}`, { replace: true })}>

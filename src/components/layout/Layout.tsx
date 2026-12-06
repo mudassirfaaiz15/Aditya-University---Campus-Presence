@@ -23,11 +23,11 @@ import { useScrolled } from '@/lib/useScrolled';
 
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
-    <Link to="/" className="group flex items-center gap-3" aria-label="Campus Presence home">
-      <BrandMark size={38} light={light} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
-      <span className={cn('border-l pl-3 leading-none', light ? 'border-white/25' : 'border-line', compact && 'hidden sm:block')}>
-        <span className={cn('block whitespace-nowrap font-display text-[17px] font-semibold tracking-[-0.01em] sm:text-[18px]', light ? 'text-white' : 'text-navy')}>Campus Presence</span>
-        <span className="mt-1 block whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.2em] text-gold sm:text-[9.5px]">Aditya University</span>
+    <Link to="/" className="group flex items-center gap-2.5" aria-label="Campus Presence home">
+      <BrandMark size={34} light={light} className="drop-shadow-[0_4px_10px_rgb(15_118_110/0.35)] transition-transform duration-500 ease-[var(--ease-apple)] group-hover:-rotate-6 group-hover:scale-105" />
+      <span className={cn('leading-none', compact && 'hidden sm:block')}>
+        <span className={cn('block whitespace-nowrap text-[16.5px] font-semibold tracking-[-0.03em]', light ? 'text-white' : 'text-ink')}>Campus Presence</span>
+        <span className={cn('mt-0.5 block whitespace-nowrap text-[11.5px] font-medium tracking-[-0.01em]', light ? 'text-white/60' : 'text-muted')}>Aditya University</span>
       </span>
     </Link>
   );
@@ -35,21 +35,20 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-navy text-white/65">
-      <div className="h-[3px] bg-gradient-to-r from-gold/0 via-gold to-gold/0" />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 text-[13px] sm:px-6 md:grid-cols-[1.4fr_1fr] md:items-center">
+    <footer className="mt-auto border-t border-line bg-subtle text-[12.5px] text-muted">
+      <div className="mx-auto grid max-w-[1100px] gap-6 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr] md:items-center">
         <div>
-          <Logo light />
+          <Logo />
           <p className="mt-3 max-w-md leading-relaxed">An academic project at Aditya University. Not an official university service.</p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 md:justify-end" aria-label="Footer">
-          <Link to="/help" className="transition hover:text-white">Help Center</Link>
-          <Link to="/login" className="transition hover:text-white">Sign in</Link>
-          <a href="https://github.com/mudassirfaaiz15/Aditya-Campus-Presence" className="transition hover:text-white" target="_blank" rel="noreferrer">GitHub</a>
+          <Link to="/help" className="transition hover:text-ink">Help Center</Link>
+          <Link to="/login" className="transition hover:text-ink">Sign in</Link>
+          <a href="https://github.com/mudassirfaaiz15/Aditya-University---Campus-Presence" className="transition hover:text-ink" target="_blank" rel="noreferrer">GitHub</a>
         </nav>
       </div>
-      <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-4 text-center text-[13px] font-semibold tracking-wide text-gold sm:px-6">Made by Mudassir Faaiz &amp; Team</p>
+      <div className="border-t border-line">
+        <p className="mx-auto max-w-[1100px] px-4 py-4 text-center text-[12.5px] font-medium text-ink-2 sm:px-6">Made by Mudassir Faaiz &amp; Team</p>
       </div>
     </footer>
   );
@@ -65,10 +64,10 @@ function ScrollChrome() {
 }
 
 const pageMotion = {
-  initial: { opacity: 0, y: 14, filter: 'blur(6px)' },
+  initial: { opacity: 0, y: 10, filter: 'blur(4px)' },
   // filter is cleared afterwards so it never becomes a backdrop root for the glass inside.
   animate: { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
-  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
+  transition: { duration: 0.6, ease: [0.28, 0.11, 0.32, 1] as const },
 };
 
 export function PublicLayout({ children }: { children?: ReactNode }) {
@@ -80,12 +79,12 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
       {/* At the top: a plain white bar. Once you scroll it lifts into a floating liquid-glass pill. */}
       <header className={cn('sticky top-0 z-40 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]', scrolled ? 'px-3 pt-2.5 sm:px-6' : 'px-0 pt-0')}>
         <div className={cn('mx-auto flex items-center justify-between transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          scrolled ? 'glass h-[60px] max-w-6xl rounded-full px-4 sm:px-5' : 'h-[72px] max-w-[1920px] border-b border-line/70 bg-white px-4 sm:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]')}>
+          scrolled ? 'glass h-[60px] max-w-6xl rounded-full px-4 sm:px-5' : 'h-[72px] max-w-[1920px] border-b border-line/60 bg-canvas px-4 sm:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]')}>
           <Logo />
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
             <Link to="/help" className="hidden rounded-full px-4 py-2 text-[14px] font-medium text-ink-2 transition hover:text-brand sm:block">How it works</Link>
             <Link to="/login" className={cn('whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold text-navy transition sm:px-4', scrolled ? 'hover:bg-white/60' : 'hover:bg-subtle')}>Sign in</Link>
-            <Link to="/register" className="glass-navy glass-sheen hidden whitespace-nowrap rounded-full px-5 py-2.5 text-[14px] font-semibold text-white transition hover:brightness-110 sm:inline-flex">Create account</Link>
+            <Link to="/register" className="glass-navy glass-sheen hidden whitespace-nowrap rounded-full px-5 py-2 text-[14px] font-medium text-white transition hover:brightness-110 sm:inline-flex">Create account</Link>
           </nav>
         </div>
       </header>
@@ -270,11 +269,11 @@ export function AppLayout() {
     <nav className="flex flex-col gap-0.5" aria-label="Main">
       {nav.map((n) => (
         <NavLink key={n.to} to={n.to} end={n.to === '/dashboard'}
-          className={({ isActive }) => cn('group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium transition-colors duration-300', isActive ? 'text-white' : 'text-ink-2 hover:bg-subtle hover:text-navy')}>
+          className={({ isActive }) => cn('group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors duration-300', isActive ? 'text-white' : 'text-ink-2 hover:bg-subtle hover:text-navy')}>
           {({ isActive }) => (
             <>
               {isActive && (
-                <motion.span layoutId="nav-active" className="absolute inset-0 -z-0 rounded-lg bg-navy shadow-[0_8px_20px_-10px_rgb(11_35_67/0.7),inset_0_1px_0_rgb(255_255_255/0.12)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }}>
+                <motion.span layoutId="nav-active" className="absolute inset-0 -z-0 rounded-xl bg-ink shadow-[0_8px_20px_-12px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.12)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }}>
                   <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-gold" />
                 </motion.span>
               )}

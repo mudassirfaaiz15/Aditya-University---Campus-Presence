@@ -1,6 +1,6 @@
 // Campus Presence service worker: caches only the static app shell.
 // Never caches API, Supabase, availability or placement responses (avoids stale/misleading data).
-const CACHE = 'cp-shell-v1';
+const CACHE = 'cp-shell-v2';
 const SHELL = ['/', '/favicon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

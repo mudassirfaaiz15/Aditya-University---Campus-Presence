@@ -19,7 +19,7 @@ const queryClient = new QueryClient({
 
 function MissingConfig() {
   return (
-    <div style={{ fontFamily: 'Manrope, sans-serif', maxWidth: 560, margin: '80px auto', padding: 24 }}>
+    <div style={{ fontFamily: 'system-ui, sans-serif', maxWidth: 560, margin: '80px auto', padding: 24 }}>
       <h1 style={{ fontSize: 22, fontWeight: 700 }}>Campus Presence is not configured</h1>
       <p style={{ marginTop: 8, color: '#3C5558' }}>Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> (see <code>.env.example</code>) and rebuild.</p>
     </div>
@@ -33,7 +33,7 @@ createRoot(document.getElementById('root')!).render(
         <MotionConfig reducedMotion="user">
           <AuthProvider>
             <App />
-            <Toaster position="top-center" richColors closeButton toastOptions={{ style: { fontFamily: "'Manrope', sans-serif", backdropFilter: 'blur(18px) saturate(180%)', WebkitBackdropFilter: 'blur(18px) saturate(180%)', borderRadius: 16, boxShadow: '0 12px 36px -12px rgb(12 42 46 / 0.3)' } }} />
+            <Toaster position="top-center" richColors closeButton toastOptions={{ style: { fontFamily: "'Geist Variable', sans-serif", backdropFilter: 'blur(18px) saturate(180%)', WebkitBackdropFilter: 'blur(18px) saturate(180%)', borderRadius: 16, boxShadow: '0 12px 36px -12px rgb(0 0 0 / 0.18)' } }} />
           </AuthProvider>
         </MotionConfig>
       </QueryClientProvider>

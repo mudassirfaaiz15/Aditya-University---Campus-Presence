@@ -1,15 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 1 106 101" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Campus Presence</title>
-  <g stroke="#363a40" stroke-width="5" stroke-linejoin="miter" stroke-linecap="butt">
-    <path d="M38 49 L4 63.5 L50 82 L96 63.5 L69 52"/>
-    <path d="M24 70 V96 H76 V70"/>
-    <path d="M37 77 L28 93 M63 77 L72 93"/>
-  </g>
-  <g fill="#0F766E">
-    <rect x="84.5" y="66" width="3.6" height="17"/>
-    <circle cx="86.3" cy="85" r="3.4"/>
-    <path d="M84.6 87 H88 L90 98 H82.6 Z"/>
-  </g>
-  <path d="M50 4.5 C37 4.5 27 14.5 27 27 C27 40 41 55 50 66 C59 55 73 40 73 27 C73 14.5 63 4.5 50 4.5 Z" stroke="#E8894A" stroke-width="5.2" stroke-linejoin="round" fill="none"/>
-  <circle cx="50" cy="27" r="8" fill="#E8894A"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="0.45" stop-color="#0F766E"/><stop offset="1" stop-color="#0B3B3A"/></linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#sh)"/>
+  <path d="M32 12.5c-7.9 0-14.3 6.2-14.3 14 0 9.8 11.4 20.4 13.3 22.1a1.5 1.5 0 0 0 2 0c1.9-1.7 13.3-12.3 13.3-22.1 0-7.8-6.4-14-14.3-14Z" fill="#fff"/>
+  <circle cx="32" cy="26.6" r="5.4" fill="#E8894A"/>
+  <path d="M21.5 53.2c6.6 2.6 14.4 2.6 21 0" fill="none" stroke="#fff" stroke-opacity="0.7" stroke-width="2.2" stroke-linecap="round"/>
 </svg>

@@ -322,7 +322,7 @@ export function ProgramDetail() {
         <Tabs.Content value="overview">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard label="Eligible students" value={p.student_count} icon={<Users className="h-5 w-5" />} />
-            <StatCard label="Sessions" value={p.session_count} accent="#0C2A2E" />
+            <StatCard label="Sessions" value={p.session_count} accent="#1D1D1F" />
             <StatCard label="Overall attendance" value={`${pct(totals.present, totals.expected)}%`} hint="present ÷ expected, all sessions" accent="#16A34A" />
             <StatCard label="Marking completion" value={`${pct(totals.present + totals.absent, totals.expected)}%`} hint={`${totals.unmarked} unmarked`} accent="#D9773C" />
           </div>

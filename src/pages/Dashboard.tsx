@@ -1,3 +1,4 @@
+import { CampusImage } from '@/components/media/CampusImage';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -60,7 +61,7 @@ function PlacementOverview() {
       <div className="mb-3 flex items-center justify-between"><h2 className="section-title">Placement overview</h2><Link to="/programs"><Button variant="secondary" size="sm">Manage programs</Button></Link></div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Placement programs" value={data.programs.length} hint={`${active} active`} icon={<ClipboardCheck className="h-5 w-5" />} />
-        <StatCard label="Eligible students" value={students} hint="across your programs" icon={<Users className="h-5 w-5" />} accent="#0C2A2E" />
+        <StatCard label="Eligible students" value={students} hint="across your programs" icon={<Users className="h-5 w-5" />} accent="#1D1D1F" />
         <StatCard label="Today: present" value={sum('present')} hint={`${pct(sum('present'), sum('expected'))}% of ${sum('expected')} expected`} icon={<UserCheck className="h-5 w-5" />} accent="#16A34A" />
         <StatCard label="Today: absent / unmarked" value={`${sum('absent')} / ${sum('unmarked')}`} hint={`${todays.length} session(s) today`} icon={<UserX className="h-5 w-5" />} accent="#DC2626" />
       </div>
@@ -88,14 +89,14 @@ export default function Dashboard() {
 
   return (
     <div>
-      <section className="relative isolate mb-6 overflow-hidden rounded-2xl bg-navy px-5 py-7 text-white shadow-[var(--shadow-card)] sm:px-8 sm:py-9">
-        <img src="/campus.webp" alt="" className="ken-burns absolute inset-0 -z-20 h-full w-full object-cover object-[center_40%]" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(12,42,46,0.9)_0%,rgba(12,42,46,0.6)_50%,rgba(12,42,46,0.15)_100%)]" />
-        <p className="eyebrow [text-shadow:0_1px_10px_rgb(11_35_67/0.6)]">{isAdmin ? 'Administrator' : isOfficial ? 'Official' : isOperator ? 'Operator' : 'Student'}</p>
-        <h1 className="mt-2 font-display text-[28px] font-semibold leading-tight text-white [text-shadow:0_2px_16px_rgb(11_35_67/0.5)] sm:text-[34px]">{`${greeting()}${name ? `, ${name}` : ''}`}</h1>
+      <section className="relative isolate mb-6 overflow-hidden rounded-[28px] bg-ink px-5 py-8 text-white shadow-[var(--shadow-card)] sm:px-9 sm:py-11">
+        <CampusImage photo="aerial" priority alt="" sizes="(min-width: 1440px) 1150px, 100vw" className="absolute inset-0 -z-20 h-full w-full" imgClassName="ken-burns object-[center_55%]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,0,0,0.62)_0%,rgba(0,0,0,0.35)_50%,rgba(0,0,0,0.05)_100%)]" />
+        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/75">{isAdmin ? 'Administrator' : isOfficial ? 'Official' : isOperator ? 'Operator' : 'Student'}</p>
+        <h1 className="mt-2 text-[30px] font-semibold leading-tight tracking-[-0.035em] text-white sm:text-[40px]">{`${greeting()}${name ? `, ${name}` : ''}`}</h1>
         <form onSubmit={(e) => { e.preventDefault(); navigate(`/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`); }} className="glass-card mt-6 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5 transition-shadow focus-within:shadow-[0_0_0_4px_rgb(255_255_255/0.25),0_12px_40px_-10px_rgb(0_0_0/0.4)]">
           <Search className="h-5 w-5 shrink-0 text-navy/70" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-ink outline-none" placeholder="Search faculty by name, department or designation…" style={{ color: '#0C2A2E' }} aria-label="Search faculty" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-ink outline-none" placeholder="Search faculty by name, department or designation…" style={{ color: '#1D1D1F' }} aria-label="Search faculty" />
           <Button type="submit" className="!rounded-full">Search</Button>
         </form>
       </section>
